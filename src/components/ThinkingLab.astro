@@ -1,0 +1,560 @@
+---
+import SectionHeading from './SectionHeading.astro';
+
+const X = { input: 78, hidden: 280, output: 482 };
+
+const layers = {
+  input: [
+    { id: 'i0', label: 'x₁', y: 80 },
+    { id: 'i1', label: 'x₂', y: 170 },
+    { id: 'i2', label: 'x₃', y: 260 },
+  ],
+  hidden: [
+    { id: 'h0', label: 'h₁', y: 50 },
+    { id: 'h1', label: 'h₂', y: 130 },
+    { id: 'h2', label: 'h₃', y: 210 },
+    { id: 'h3', label: 'h₄', y: 290 },
+  ],
+  output: [{ id: 'o0', label: 'ŷ', y: 170 }],
+};
+
+const nodes = [
+  ...layers.input.map((n) => ({ ...n, x: X.input, r: 23, kind: 'Input' })),
+  ...layers.hidden.map((n) => ({ ...n, x: X.hidden, r: 20, kind: 'Hidden' })),
+  ...layers.output.map((n) => ({ ...n, x: X.output, r: 23, kind: 'Output' })),
+];
+
+const pos = Object.fromEntries(nodes.map((n) => [n.id, { x: n.x, y: n.y }]));
+
+const connections = [
+  ...layers.input.flatMap((a) => layers.hidden.map((b) => ({ from: a.id, to: b.id }))),
+  ...layers.hidden.flatMap((a) => layers.output.map((b) => ({ from: a.id, to: b.id }))),
+];
+
+const defaults = [0.6, -0.4, 0.8];
+---
+
+<section class="section" id="thinking-lab">
+  <SectionHeading
+    eyebrow="The Thinking Lab"
+    title="A small network you can poke at"
+    copy="Hover or focus a neuron to trace its connections, then move the inputs and watch the signal change on its way through a tiny feed-forward network."
+  />
+
+  <div class="lab-grid">
+    <div class="card lab-net-card reveal">
+      <div class="lab-net-head">
+        <p class="lab-mono-label">3 → 4 → 1 network</p>
+        <span class="pill">interactive</span>
+      </div>
+
+      <svg
+        class="lab-net"
+        viewBox="0 0 560 340"
+        role="group"
+        aria-label="Neural network diagram with three input neurons, four hidden neurons and one output neuron. Hover or focus a neuron to highlight its connections."
+      >
+        <g class="conns">
+          {
+            connections.map((c, i) => {
+              const a = pos[c.from];
+              const b = pos[c.to];
+              return (
+                <g class="conn" data-from={c.from} data-to={c.to}>
+                  <line class="wire" x1={a.x} y1={a.y} x2={b.x} y2={b.y} />
+                  <line class="flow" x1={a.x} y1={a.y} x2={b.x} y2={b.y} style={`--d:${(i * 0.11).toFixed(2)}s`} />
+                </g>
+              );
+            })
+          }
+        </g>
+
+        <g class="neurons">
+          {
+            nodes.map((n) => (
+              <g class="neuron" data-id={n.id} tabindex="0" role="group" aria-label={`${n.kind} neuron ${n.label}`}>
+                <circle class="halo" cx={n.x} cy={n.y} r={n.r + 7} />
+                <circle class="node" cx={n.x} cy={n.y} r={n.r} />
+                <text class="nlabel" x={n.x} y={n.y}>
+                  {n.label}
+                </text>
+              </g>
+            ))
+          }
+        </g>
+
+        <text class="lname" x={X.input} y={330}>input</text>
+        <text class="lname" x={X.hidden} y={330}>hidden</text>
+        <text class="lname" x={X.output} y={330}>output</text>
+      </svg>
+
+      <p class="lab-help" id="tl-net-help">
+        Use Tab to move between neurons. A focused neuron highlights every connection it touches.
+      </p>
+    </div>
+
+    <div class="lab-side">
+      <div class="card lab-panel reveal">
+        <h3>How a signal moves</h3>
+        <p>
+          Forward propagation is a relay race. Each layer multiplies its inputs by weights, adds a bias, and passes the
+          result through an activation function before handing it to the next layer.
+        </p>
+        <ol class="lab-steps">
+          <li><b>01</b><span>Inputs are weighted and summed for each hidden neuron.</span></li>
+          <li><b>02</b><span><em>tanh</em> squashes each sum into the hidden activation.</span></li>
+          <li><b>03</b><span>The hidden activations are combined again and <em>sigmoid</em> turns the result into the output.</span></li>
+        </ol>
+        <div class="lab-formula">
+          <span><b>h</b> = tanh(W·x + b)</span>
+          <span><b>ŷ</b> = sigmoid(v·h + c)</span>
+        </div>
+      </div>
+
+      <div class="card lab-panel reveal">
+        <h3>Try an input</h3>
+        <p>Move a value and watch the output respond.</p>
+
+        {
+          defaults.map((value, i) => (
+            <label class="lab-field" for={`tl-x${i}`}>
+              <span class="lab-field-top">
+                <span>x{['₁', '₂', '₃'][i]}</span>
+                <span data-input-value={i}>{value.toFixed(2)}</span>
+              </span>
+              <input
+                id={`tl-x${i}`}
+                class="lab-range"
+                data-input={i}
+                type="range"
+                min="-1"
+                max="1"
+                step="0.05"
+                value={value}
+                aria-describedby="tl-sim-note"
+              />
+            </label>
+          ))
+        }
+
+        <p class="lab-mono-label lab-hidden-label">hidden activations</p>
+        <div class="lab-hidden">
+          {
+            layers.hidden.map((h, i) => (
+              <div>
+                <span>{h.label}</span>
+                <span data-hidden-value={i}>0.00</span>
+              </div>
+            ))
+          }
+        </div>
+
+        <div class="lab-output">
+          <div class="lab-output-top">
+            <span class="lab-mono-label">output ŷ</span>
+            <span class="lab-output-value" data-output aria-live="polite">–</span>
+          </div>
+          <div class="lab-meter"><div data-output-bar style="width:0%"></div></div>
+          <p class="lab-note" id="tl-sim-note">
+            Simulated feed-forward pass with illustrative fixed weights. This is a hand-built demo, not a trained model.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .lab-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  .lab-side {
+    display: grid;
+    gap: 20px;
+  }
+
+  .lab-net-card,
+  .lab-panel {
+    padding: 24px;
+  }
+
+  .lab-net-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .lab-mono-label {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .lab-net {
+    display: block;
+    width: 100%;
+    margin-top: 18px;
+    overflow: visible;
+  }
+
+  .lab-help {
+    margin: 14px 0 0;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  .lab-panel h3 {
+    margin: 0 0 8px;
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 560;
+    letter-spacing: -0.02em;
+  }
+
+  .lab-panel p {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.65;
+    color: var(--ink-soft);
+  }
+
+  .lab-steps {
+    list-style: none;
+    margin: 16px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: var(--ink-soft);
+  }
+
+  .lab-steps li {
+    display: flex;
+    gap: 10px;
+  }
+
+  .lab-steps b {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    color: var(--accent-ink);
+  }
+
+  .lab-steps em,
+  .lab-formula b {
+    font-family: var(--font-mono);
+    font-style: normal;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .lab-formula {
+    margin-top: 18px;
+    display: grid;
+    gap: 6px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--paper-warm);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--ink-soft);
+  }
+
+  .lab-formula b {
+    color: var(--accent-ink);
+  }
+
+  .lab-field {
+    display: block;
+    margin-top: 16px;
+  }
+
+  .lab-field-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .lab-range {
+    width: 100%;
+    margin-top: 6px;
+    accent-color: var(--accent);
+  }
+
+  .lab-hidden-label {
+    margin-top: 18px;
+  }
+
+  .lab-hidden {
+    margin-top: 8px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  .lab-hidden div {
+    padding: 8px 4px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--paper);
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+
+  .lab-hidden span {
+    display: block;
+  }
+
+  .lab-hidden span:first-child {
+    color: var(--muted);
+  }
+
+  .lab-hidden span:last-child {
+    color: var(--ink);
+    margin-top: 2px;
+  }
+
+  .lab-output {
+    margin-top: 16px;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--paper-warm);
+  }
+
+  .lab-output-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .lab-output-value {
+    font-family: var(--font-display);
+    font-size: 28px;
+    line-height: 1;
+    color: var(--accent-ink);
+  }
+
+  .lab-meter {
+    height: 6px;
+    margin-top: 10px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--line);
+  }
+
+  .lab-meter div {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--accent);
+    transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .lab-note {
+    margin: 10px 0 0 !important;
+    font-size: 12px !important;
+    line-height: 1.6;
+    color: var(--muted) !important;
+  }
+
+  .conn .wire {
+    stroke: var(--line-strong);
+    stroke-width: 1;
+    transition: stroke 0.25s ease, opacity 0.25s ease;
+  }
+
+  .conn .flow {
+    stroke: var(--accent);
+    stroke-width: 1.4;
+    stroke-dasharray: 2 9;
+    opacity: 0.45;
+    animation: tl-signal 2.2s linear infinite;
+    animation-delay: var(--d, 0s);
+    transition: opacity 0.25s ease, stroke-width 0.25s ease;
+  }
+
+  .conn.is-lit .wire {
+    stroke: var(--accent);
+    opacity: 0.9;
+  }
+
+  .conn.is-lit .flow {
+    opacity: 1;
+    stroke-width: 2;
+  }
+
+  .is-focusing .conn:not(.is-lit) {
+    opacity: 0.18;
+  }
+
+  .neuron {
+    outline: none;
+    cursor: pointer;
+  }
+
+  .neuron .node {
+    fill: var(--card);
+    stroke: var(--line-strong);
+    stroke-width: 1.2;
+    transition: stroke 0.25s ease, fill 0.25s ease;
+  }
+
+  .neuron .halo {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  .neuron .nlabel {
+    fill: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    text-anchor: middle;
+    dominant-baseline: central;
+    transition: fill 0.25s ease;
+  }
+
+  .neuron:hover .node,
+  .neuron:focus-visible .node,
+  .neuron.is-active .node {
+    stroke: var(--accent);
+    fill: var(--paper-warm);
+  }
+
+  .neuron:hover .halo,
+  .neuron:focus-visible .halo,
+  .neuron.is-active .halo {
+    opacity: 0.4;
+  }
+
+  .neuron:hover .nlabel,
+  .neuron:focus-visible .nlabel,
+  .neuron.is-active .nlabel {
+    fill: var(--accent-ink);
+  }
+
+  .neuron:focus-visible .halo {
+    stroke-width: 2;
+  }
+
+  .lname {
+    fill: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    text-anchor: middle;
+  }
+
+  @keyframes tl-signal {
+    to {
+      stroke-dashoffset: -22;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .lab-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .conn .flow,
+    .lab-meter div {
+      animation: none;
+      transition: none;
+    }
+
+    .conn .wire,
+    .conn .flow,
+    .neuron .node,
+    .neuron .halo,
+    .neuron .nlabel {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const svg = document.querySelector<SVGSVGElement>('.lab-net')!;
+  const neurons = [...svg.querySelectorAll<SVGGElement>('.neuron')];
+  const conns = [...svg.querySelectorAll<SVGGElement>('.conn')];
+  const sliders = [...document.querySelectorAll<HTMLInputElement>('[data-input]')];
+  const inputValues = [...document.querySelectorAll<HTMLElement>('[data-input-value]')];
+  const hiddenValues = [...document.querySelectorAll<HTMLElement>('[data-hidden-value]')];
+  const output = document.querySelector<HTMLElement>('[data-output]')!;
+  const outputBar = document.querySelector<HTMLElement>('[data-output-bar]')!;
+
+  // Illustrative fixed weights for the demo.
+  const W = [
+    [0.8, -0.5, 0.3],
+    [-0.6, 0.9, 0.2],
+    [0.4, 0.3, -0.8],
+    [-0.3, 0.6, 0.7],
+  ];
+  const B = [0.1, -0.2, 0.15, 0.05];
+  const V = [0.9, -0.7, 0.5, 0.8];
+  const C = -0.1;
+
+  function forward(x: number[]) {
+    const h = W.map((row, i) => Math.tanh(row.reduce((sum, w, j) => sum + w * x[j], 0) + B[i]));
+    const z = h.reduce((sum, q, i) => sum + q * V[i], 0) + C;
+    const y = 1 / (1 + Math.exp(-z));
+    return { h, y };
+  }
+
+  function render() {
+    const x = sliders.map((s) => Number(s.value));
+    const { h, y } = forward(x);
+    inputValues.forEach((el, i) => (el.textContent = x[i].toFixed(2)));
+    hiddenValues.forEach((el, i) => (el.textContent = h[i].toFixed(2)));
+    output.textContent = y.toFixed(2);
+    output.setAttribute('aria-label', `Simulated output ${y.toFixed(2)}`);
+    outputBar.style.width = `${Math.round(y * 100)}%`;
+  }
+
+  const focusNeuron = (id: string) => {
+    svg.classList.add('is-focusing');
+    neurons.forEach((n) => n.classList.toggle('is-active', n.dataset.id === id));
+    conns.forEach((c) => c.classList.toggle('is-lit', c.dataset.from === id || c.dataset.to === id));
+  };
+
+  const clearFocus = () => {
+    svg.classList.remove('is-focusing');
+    neurons.forEach((n) => n.classList.remove('is-active'));
+    conns.forEach((c) => c.classList.remove('is-lit'));
+  };
+
+  neurons.forEach((n) => {
+    const id = n.dataset.id!;
+    n.addEventListener('pointerenter', () => focusNeuron(id));
+    n.addEventListener('pointerleave', clearFocus);
+    n.addEventListener('focus', () => focusNeuron(id));
+    n.addEventListener('blur', clearFocus);
+    n.addEventListener('click', () => {
+      if (n.classList.contains('is-active')) clearFocus();
+      else focusNeuron(id);
+    });
+  });
+
+  sliders.forEach((s) => s.addEventListener('input', render));
+  render();
+</script>

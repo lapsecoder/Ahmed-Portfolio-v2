@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import ProjectCard from '../components/ProjectCard.astro';
+import ThinkingLab from '../components/ThinkingLab.astro';
 import { getCollection } from 'astro:content';
 
 const projects = await getCollection('projects');const ordered = [projects.find((p) => p.id === 'writetrace'), projects.find((p) => p.id === 'moviemind'), projects.find((p) => p.id === 'resumeforge')];
@@ -59,6 +60,8 @@ const projects = await getCollection('projects');const ordered = [projects.find(
       </div>
     </dl>
   </section>
+
+  <ThinkingLab />
 
   <hr class="rule" />
 

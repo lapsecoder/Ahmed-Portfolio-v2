@@ -1,5 +1,6 @@
 ---
 import SectionHeading from './SectionHeading.astro';
+import Astrolabe from './Astrolabe.astro';
 
 const X = { input: 78, hidden: 280, output: 482 };
 
@@ -38,8 +39,10 @@ const defaults = [0.6, -0.4, 0.8];
   <SectionHeading
     eyebrow="The Thinking Lab"
     title="A small network you can poke at"
-    copy="Hover or focus a neuron to trace its connections, then move the inputs and watch the signal change on its way through a tiny feed-forward network."
+    copy="Orbit the kinetic astrolabe, inspect the 3 → 4 → 1 neural lattice and its five project sculptures, then move the inputs below and watch the signal change on its way through the network."
   />
+
+  <Astrolabe />
 
   <div class="lab-grid">
     <div class="card lab-net-card reveal">

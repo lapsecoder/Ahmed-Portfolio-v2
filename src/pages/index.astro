@@ -1032,12 +1032,6 @@ const defaults = [0.6, -0.4, 0.8];
 
         themeBtn.addEventListener('click', () => setPageTheme(!state.dark));
 
-        // If the astrolabe's own toggle is used, mirror it back to the page.
-        window.addEventListener('astrolabe-theme', (event) => {
-          const dark = event.detail.dark;
-          if (dark !== state.dark) setPageTheme(dark);
-        });
-
         setPageTheme(state.dark, false);
 
         // --- Toast + copy email ---

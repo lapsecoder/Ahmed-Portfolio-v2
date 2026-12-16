@@ -249,6 +249,17 @@
   }
 
   .astrolabe-stage {
+    --paper: #faf7f1;
+    --paper-warm: #f3eee3;
+    --card: #fffdf8;
+    --ink: #1b1813;
+    --ink-soft: #4c463c;
+    --muted: #8a8175;
+    --line: #e3dccf;
+    --line-strong: #cfc5b1;
+    --accent: #b34a20;
+    --accent-ink: #8c3715;
+    --moss: #22372b;
     position: relative;
     width: 100%;
     aspect-ratio: 16 / 10;
@@ -931,7 +942,9 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 1px;
-    padding: 5px 9px;
+    min-height: 28px;
+    min-width: 28px;
+    padding: 6px 10px;
     border: 1px solid var(--line);
     border-radius: 9px;
     background: var(--card);
@@ -1152,7 +1165,7 @@
 
   function mountWhenVisible(stage: HTMLElement) {
     try {
-      if (localStorage.getItem('astrolabe-theme') === 'dark') stage.classList.add('is-dark');
+      if (localStorage.getItem('theme') === 'dark') stage.classList.add('is-dark');
     } catch {
       /* storage may be unavailable */
     }

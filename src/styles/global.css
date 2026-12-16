@@ -88,8 +88,54 @@
 .nav-cta {
   margin-left: 8px;
   background: var(--accent) !important;
-  color: #fff !important;
+  color: var(--on-accent) !important;
   font-weight: 650 !important;
+}
+
+.nav-cluster {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.theme-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.theme-btn:hover {
+  color: var(--ink);
+  border-color: var(--line-strong);
+  background: var(--paper-warm);
+}
+
+.theme-btn-icon {
+  font-size: 12px;
+  line-height: 1;
+}
+
+@media (max-width: 600px) {
+  .theme-btn-text {
+    display: none;
+  }
+
+  .theme-btn {
+    padding: 9px 11px;
+  }
 }
 
 .menu-btn {
@@ -275,7 +321,7 @@
   text-transform: uppercase;
   color: var(--accent-ink);
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   padding: 5px 10px;
   border-radius: 999px;
   white-space: nowrap;
@@ -375,7 +421,7 @@
   padding: 48px 32px;
   text-align: left;
   background:
-    radial-gradient(600px 200px at 20% 0%, #fff 0%, transparent 70%),
+    radial-gradient(600px 200px at 20% 0%, var(--paper-warm) 0%, transparent 70%),
     var(--card);
 }
 

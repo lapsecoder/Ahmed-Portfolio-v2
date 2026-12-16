@@ -235,16 +235,16 @@
     const THEMES: Record<'paper' | 'dark', Theme> = {
       paper: {
         name: 'Warm Paper',
-        bg: PALETTE.paper,
-        fog: PALETTE.paper,
+        bg: '#faf7f1',
+        fog: '#faf7f1',
         slate: PALETTE.slate,
         brass: PALETTE.brass,
         ivory: PALETTE.ivory,
         cobalt: PALETTE.cobalt,
         terracotta: PALETTE.terracotta,
         sage: PALETTE.sage,
-        gridMain: PALETTE.line,
-        gridSub: PALETTE.line,
+        gridMain: '#d9d1c2',
+        gridSub: '#e9e2d5',
         envIntensity: 0.72,
       },
       dark: {
@@ -1663,18 +1663,11 @@
       updateNeuralVisuals();
     }
 
-    function setTheme(dark: boolean, persist = true) {
+    function setTheme(dark: boolean) {
       isDark = dark;
       stage.classList.toggle('is-dark', isDark);
       applyTheme(isDark ? THEMES.dark : THEMES.paper);
       renderThemeButton();
-      if (persist) {
-        try {
-          localStorage.setItem('astrolabe-theme', isDark ? 'dark' : 'paper');
-        } catch {
-          /* storage may be unavailable */
-        }
-      }
     }
 
     type FullscreenDocument = Document & {

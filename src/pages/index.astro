@@ -1,124 +1,1088 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import SectionHeading from '../components/SectionHeading.astro';
-import ProjectCard from '../components/ProjectCard.astro';
-import ThinkingLab from '../components/ThinkingLab.astro';
 import { getCollection } from 'astro:content';
+import Astrolabe from '../components/Astrolabe.astro';
+import NeuralNetDiagram from '../components/NeuralNetDiagram.astro';
+import PageTransition from '../components/PageTransition.astro';
 
-const projects = await getCollection('projects');const ordered = [projects.find((p) => p.id === 'writetrace'), projects.find((p) => p.id === 'moviemind'), projects.find((p) => p.id === 'resumeforge')];
+const projects = await getCollection('projects');
+const order = ['writetrace', 'moviemind', 'resumeforge'];
+const ordered = order.map((id) => projects.find((p) => p.id === id)).filter((p) => Boolean(p));
+
+const projectData = Object.fromEntries(
+  ordered.map((project) => [
+    project.data.title,
+    {
+      tag: project.data.stack.slice(0, 2).join(' · ').toUpperCase(),
+      desc: project.data.summary,
+      stack: project.data.stack,
+      live: project.data.liveUrl,
+      repo: project.data.repoUrl,
+      slug: `/projects/${project.id}`,
+    },
+  ])
+);
+
+const defaults = [0.6, -0.4, 0.8];
 ---
 
-<BaseLayout
-  title="Home"
-  description="Portfolio of Mohammed Ayaan Ahmed, Diploma in CS AIML student focused on practical machine learning and clean software."
-  current="/"
->
-  <section class="hero-grid">
-    <div class="reveal">
-      <p class="eyebrow">Diploma in CS, AIML student</p>
-      <h1 class="display">I build calm, useful things with ML and code.</h1>
-      <p class="lede">
-        I am Mohammed Ayaan Ahmed. I study computer science with a focus on AI and ML. I like clear
-        interfaces, honest results and projects that solve small problems well.
-      </p>
-      <div class="hero-meta">
-        <span class="pill">Python</span>
-        <span class="pill">Machine Learning basics</span>
-        <span class="pill">Data handling</span>
-        <span class="pill">Web fundamentals</span>
-      </div>
-      <div class="hero-actions">
-        <a class="btn btn-solid" href="/projects">View work</a>
-        <a class="btn btn-ghost" href="/hire-me">Hire me</a>
-      </div>
-    </div>
-
-    <dl class="hero-side reveal">
-      <div>
-        <dt>Currently</dt>
-        <dd>Diploma student, building foundations in ML and software</dd>
-      </div>
-      <div>
-        <dt>Focus</dt>
-        <dd>Python, scikit-learn, pandas, Astro for the web</dd>
-      </div>
-      <div>
-        <dt>Contact</dt>
-        <dd><a href="mailto:ayaanmsrit@gmail.com">ayaanmsrit@gmail.com</a></dd>
-      </div>
-      <div>
-        <dt>Elsewhere</dt>
-        <dd>
-          <a href="https://github.com/lapsecoder" target="_blank" rel="noreferrer">GitHub</a>
-          <span> · </span>
-          <a
-            href="https://www.instagram.com/ayaanahmed_1711/"
-            target="_blank"
-            rel="noreferrer">Instagram</a
-          >
-        </dd>
-      </div>
-    </dl>
-  </section>
-
-  <ThinkingLab />
-
-  <hr class="rule" />
-
-  <section class="section">
-    <SectionHeading
-      eyebrow="Project showcase"
-      title="Three projects I have shipped"
-      copy="Three projects exploring applied machine learning, intelligent systems, and software engineering. Each project includes a live demo and its source code."
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mohammed Ayaan Ahmed, Diploma CS AIML Student</title>
+    <meta
+      name="description"
+      content="Portfolio of Mohammed Ayaan Ahmed, Diploma in CS AIML student focused on practical machine learning and clean software."
     />
-    <div class="project-showcase">
-      {ordered[0] && (
-        <ProjectCard
-          class="reveal"
-          title={ordered[0].data.title}
-          summary={ordered[0].data.summary}
-          stack={ordered[0].data.stack}
-          liveUrl={ordered[0].data.liveUrl}
-          repoUrl={ordered[0].data.repoUrl}
-        />
-      )}
-      {ordered[1] && (
-        <ProjectCard
-          class="reveal"
-          title={ordered[1].data.title}
-          summary={ordered[1].data.summary}
-          stack={ordered[1].data.stack}
-          liveUrl={ordered[1].data.liveUrl}
-          repoUrl={ordered[1].data.repoUrl}
-        />
-      )}
-      {ordered[2] && (
-        <ProjectCard
-          class="reveal"
-          title={ordered[2].data.title}
-          summary={ordered[2].data.summary}
-          stack={ordered[2].data.stack}
-          liveUrl={ordered[2].data.liveUrl}
-          repoUrl={ordered[2].data.repoUrl}
-        />
-      )}
-    </div>
-  </section>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script is:inline src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,400&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style is:inline>
+      :root {
+        --bg: #faf7f1;
+        --bg-alt: #f3eee3;
+        --text: #1b1813;
+        --muted: rgba(27, 24, 19, 0.64);
+        --line: #dfdcd6;
+        --accent: #b34a20;
+        --moss: #22372b;
 
-  <section class="section">
-    <div class="two-col">
-      <a class="card preview-card reveal" href="/about">
-        <p class="eyebrow">About</p>
-        <h3>Student first, builder always</h3>
-        <p>Education, skills and learning journey on one focused page.</p>
-        <span class="arrow-link">Open About →</span>
+        /* Aliases used by the embedded Astrolabe component */
+        --paper: var(--bg);
+        --paper-warm: var(--bg-alt);
+        --card: var(--bg);
+        --ink: var(--text);
+        --ink-soft: color-mix(in srgb, var(--text) 68%, var(--bg));
+        --line-strong: color-mix(in srgb, var(--text) 24%, var(--bg));
+        --accent-ink: var(--accent);
+        --radius: 14px;
+        --font-display: 'Fraunces', Georgia, serif;
+        --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        --font-mono: 'JetBrains Mono', monospace;
+      }
+
+      html.dark {
+        --bg: #09090b;
+        --bg-alt: #121216;
+        --text: #f3f0ea;
+        --muted: rgba(243, 240, 234, 0.58);
+        --line: #252526;
+        --accent: #d4764e;
+        --moss: #6fa887;
+      }
+
+      * { box-sizing: border-box; }
+
+      html, body {
+        margin: 0;
+        padding: 0;
+        background-color: var(--bg);
+        color: var(--text);
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        overflow-x: hidden;
+        transition: background-color 0.45s ease, color 0.45s ease;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .font-display { font-family: 'Fraunces', Georgia, serif; }
+      .font-mono-label { font-family: 'JetBrains Mono', monospace; }
+
+      #gl-canvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      #transition-shader {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 50;
+        pointer-events: none;
+      }
+
+      .grain {
+        position: fixed;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+        opacity: 0.032;
+        background-image: radial-gradient(var(--text) 0.5px, transparent 0.5px);
+        background-size: 14px 14px;
+      }
+
+      #cursor-ring {
+        position: fixed;
+        width: 26px;
+        height: 26px;
+        border-radius: 9999px;
+        border: 1px solid var(--accent);
+        pointer-events: none;
+        z-index: 70;
+        transform: translate(-50%, -50%);
+        transition: width 0.25s ease, height 0.25s ease, background-color 0.25s ease, opacity 0.2s ease;
+        opacity: 0;
+      }
+      #cursor-ring.active { opacity: 0.8; }
+      #cursor-ring.hovering {
+        width: 48px;
+        height: 48px;
+        background-color: rgba(179, 74, 32, 0.09);
+      }
+      @media (pointer: coarse) { #cursor-ring { display: none; } }
+
+      .hairline { border-color: var(--line); }
+
+      .nav-item {
+        position: relative;
+        color: var(--muted);
+        text-decoration: none;
+        transition: color 0.25s ease;
+      }
+      .nav-item:hover, .nav-item.active { color: var(--text); }
+      .nav-item.active::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -4px;
+        height: 1px;
+        background-color: var(--accent);
+      }
+
+      .work-row {
+        border-bottom: 1px solid var(--line);
+        transition: padding-left 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease;
+        cursor: pointer;
+      }
+      .work-row:hover {
+        padding-left: 1rem;
+        border-color: var(--accent);
+      }
+      .work-row:hover .work-title { color: var(--accent); }
+      .work-title { transition: color 0.3s ease; }
+
+      #case-drawer {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: min(100vw, 520px);
+        z-index: 60;
+        background-color: var(--bg);
+        border-left: 1px solid var(--line);
+        transform: translateX(100%);
+        transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        overflow-y: auto;
+      }
+      #case-drawer.open { transform: translateX(0); }
+
+      #drawer-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 55;
+        background: rgba(18, 16, 14, 0.42);
+        backdrop-filter: blur(4px);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.35s ease;
+      }
+      #drawer-backdrop.open {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      input[type="range"] { accent-color: var(--accent); }
+
+      .toast-pill {
+        position: fixed;
+        bottom: 2rem;
+        right: 2rem;
+        z-index: 80;
+        background-color: var(--bg);
+        border: 1px solid var(--accent);
+        transform: translateY(14px);
+        opacity: 0;
+        pointer-events: none;
+        transition: transform 0.3s ease, opacity 0.3s ease;
+      }
+      .toast-pill.show {
+        transform: translateY(0);
+        opacity: 1;
+      }
+
+      .drawer-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.55rem 0.9rem;
+        border: 1px solid var(--line);
+        border-radius: 9999px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        text-decoration: none;
+        color: var(--text);
+        transition: border-color 0.25s ease, background-color 0.25s ease, color 0.25s ease;
+      }
+      .drawer-link:hover { border-color: var(--accent); color: var(--accent); }
+      .drawer-link.primary {
+        background-color: var(--accent);
+        border-color: var(--accent);
+        color: #faf7f1;
+      }
+      .drawer-link.primary:hover { background-color: var(--text); border-color: var(--text); color: var(--bg); }
+
+      .lab-formula {
+        display: grid;
+        gap: 0.35rem;
+        padding: 0.85rem 1rem;
+        border: 1px solid var(--line);
+        border-radius: 0.75rem;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .tag-pill {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 10px;
+        letter-spacing: 0.06em;
+        padding: 0.35rem 0.65rem;
+        border: 1px solid var(--line);
+        border-radius: 9999px;
+        color: var(--muted);
+      }
+
+      details summary::-webkit-details-marker { display: none; }
+      details summary { list-style: none; }
+
+      html.drawer-lock { overflow: hidden; }
+      html.astrolabe-lock { overflow: hidden; }
+      html.astrolabe-lock body > header { display: none; }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.001ms !important;
+          transition-duration: 0.001ms !important;
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <PageTransition />
+    <canvas id="gl-canvas" aria-hidden="true"></canvas>
+    <div class="grain" aria-hidden="true"></div>
+    <canvas id="transition-shader" aria-hidden="true"></canvas>
+    <div id="cursor-ring" aria-hidden="true"></div>
+
+    <!-- Minimal Fixed Navigation -->
+    <header
+      class="fixed top-0 left-0 right-0 z-30"
+      style="background-color: color-mix(in srgb, var(--bg) 78%, transparent); backdrop-filter: blur(10px);"
+    >
+      <div
+        class="max-w-6xl mx-auto px-6 sm:px-10 py-4 sm:h-20 flex flex-wrap items-center justify-between gap-3"
+      >
+        <a href="/" class="interactive text-left flex items-center gap-3">
+          <span class="font-display text-lg sm:text-2xl tracking-tight"
+            >Mohammed Ayaan Ahmed<span style="color: var(--accent);">.</span></span
+          >
+        </a>
+
+        <nav
+          class="order-3 sm:order-none w-full sm:w-auto flex items-center justify-center sm:justify-start gap-4 sm:gap-7 text-xs sm:text-sm tracking-wide"
+          aria-label="Primary"
+        >
+          <a href="/" class="nav-item interactive active" aria-current="page">Home</a>
+          <a href="/projects" class="nav-item interactive">Work</a>
+          <a href="/about" class="nav-item interactive">About</a>
+          <a href="/ask" class="nav-item interactive hidden sm:inline-block">Ask Ahmed</a>
+          <a href="/hire-me" class="nav-item interactive">Hire Me</a>
+        </nav>
+
+        <button
+          type="button"
+          id="theme-btn"
+          class="interactive font-mono-label text-[10px] sm:text-[11px] uppercase tracking-widest px-3 py-1.5 rounded-full border hairline transition-colors"
+          style="color: var(--muted);"
+          aria-pressed="false"
+        >
+          <span id="theme-text">Night Ink</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Right-Edge Scroll Progress Hairline -->
+    <aside
+      class="fixed right-6 top-1/2 -translate-y-1/2 z-20 hidden md:flex flex-col items-center gap-3 pointer-events-none"
+      aria-hidden="true"
+    >
+      <span id="scroll-index" class="font-mono-label text-[10px] tracking-widest" style="color: var(--muted);">01</span>
+      <div class="w-px h-24 relative" style="background-color: var(--line);">
+        <div id="scroll-bar" class="w-px absolute top-0 left-0 transition-all duration-150" style="height: 15%; background-color: var(--accent);"></div>
+      </div>
+      <span class="font-mono-label text-[10px] tracking-widest" style="color: var(--muted);">04</span>
+    </aside>
+
+    <main class="relative z-10 max-w-6xl mx-auto px-6 sm:px-10">
+      <!-- Asymmetric Hero + Metadata Rail -->
+      <section class="min-h-screen flex flex-col justify-center pt-32 sm:pt-28 pb-16">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-end">
+          <div class="lg:col-span-8">
+            <p class="font-mono-label text-xs uppercase tracking-[0.2em] mb-6" style="color: var(--accent);">
+              Diploma in CS, AIML student
+            </p>
+            <h1 class="font-display text-5xl sm:text-7xl leading-[0.98] tracking-tight mb-8">
+              I build <em class="italic" style="color: var(--accent);">calm, useful</em> things with ML and code.
+            </h1>
+            <p class="text-base sm:text-lg max-w-xl leading-relaxed mb-8" style="color: var(--muted);">
+              I am Mohammed Ayaan Ahmed. I study computer science with a focus on AI and ML. I like clear
+              interfaces, honest results and projects that solve small problems well.
+            </p>
+            <div class="flex flex-wrap gap-2 mb-10">
+              <span class="tag-pill">Python</span>
+              <span class="tag-pill">Machine Learning basics</span>
+              <span class="tag-pill">Data handling</span>
+              <span class="tag-pill">Web fundamentals</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-5">
+              <a
+                href="/projects"
+                class="interactive font-mono-label text-xs uppercase tracking-widest px-6 py-3.5 rounded-full transition-transform hover:-translate-y-0.5"
+                style="background-color: var(--accent); color: #faf7f1;"
+              >
+                View work →
+              </a>
+              <button
+                type="button"
+                id="scroll-lab-btn"
+                class="interactive font-mono-label text-xs uppercase tracking-widest"
+                style="color: var(--muted);"
+              >
+                Thinking Lab ↓
+              </button>
+            </div>
+          </div>
+
+          <!-- Metadata Rail -->
+          <div
+            class="lg:col-span-4 border-t lg:border-t-0 lg:border-l hairline pt-8 lg:pt-0 lg:pl-8 space-y-5 font-mono-label text-xs"
+          >
+            <div>
+              <div class="uppercase tracking-widest mb-1" style="color: var(--muted);">Currently</div>
+              <div>Diploma student, building foundations in ML and software</div>
+            </div>
+            <div>
+              <div class="uppercase tracking-widest mb-1" style="color: var(--muted);">Focus</div>
+              <div>Python, scikit-learn, pandas, Astro for the web</div>
+            </div>
+            <div>
+              <div class="uppercase tracking-widest mb-1" style="color: var(--muted);">Contact</div>
+              <a href="mailto:ayaanmsrit@gmail.com" class="interactive underline decoration-1 underline-offset-4" style="color: var(--accent);">
+                ayaanmsrit@gmail.com
+              </a>
+            </div>
+            <div>
+              <div class="uppercase tracking-widest mb-1" style="color: var(--muted);">Elsewhere</div>
+              <div class="flex gap-4" style="color: var(--muted);">
+                <a href="https://github.com/lapsecoder" target="_blank" rel="noreferrer" class="interactive hover:underline">GitHub</a>
+                <a
+                  href="https://www.instagram.com/ayaanahmed_1711/"
+                  target="_blank"
+                  rel="noreferrer"
+                  class="interactive hover:underline">Instagram</a
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- The Thinking Lab -->
+      <section id="thinking-lab" class="min-h-[85vh] flex flex-col justify-center py-20 border-t hairline">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          <div class="lg:col-span-5 space-y-4">
+            <span class="font-mono-label text-xs uppercase tracking-widest" style="color: var(--accent);">
+              The Thinking Lab
+            </span>
+            <h2 class="font-display text-4xl sm:text-5xl leading-tight">
+              A small network you can <em class="italic">poke at</em>
+            </h2>
+            <p class="text-sm sm:text-base leading-relaxed" style="color: var(--muted);">
+              Hover or focus a neuron to trace its connections, then move the inputs and watch the signal change
+              on its way through a tiny feed-forward network.
+            </p>
+
+            <div class="flex gap-2 pt-2" role="group" aria-label="Hidden activation function">
+              <button
+                type="button"
+                id="act-tanh"
+                class="interactive font-mono-label text-xs px-3.5 py-1.5 rounded-full border"
+                style="border-color: var(--accent); color: var(--accent);"
+                aria-pressed="true"
+              >
+                tanh
+              </button>
+              <button
+                type="button"
+                id="act-sigmoid"
+                class="interactive font-mono-label text-xs px-3.5 py-1.5 rounded-full border hairline"
+                style="color: var(--muted);"
+                aria-pressed="false"
+              >
+                sigmoid
+              </button>
+            </div>
+
+            <details class="pt-4 border-t hairline">
+              <summary class="font-mono-label text-xs uppercase tracking-widest cursor-pointer" style="color: var(--muted);">
+                How a signal moves
+              </summary>
+              <ol class="mt-4 space-y-3 text-sm leading-relaxed" style="color: var(--muted);">
+                <li><b class="font-mono-label" style="color: var(--accent);">01</b> Inputs are weighted and summed for each hidden neuron.</li>
+                <li><b class="font-mono-label" style="color: var(--accent);">02</b> <em>tanh</em> squashes each sum into the hidden activation.</li>
+                <li><b class="font-mono-label" style="color: var(--accent);">03</b> The hidden activations are combined again and <em>sigmoid</em> turns the result into the output.</li>
+              </ol>
+            </details>
+
+            <NeuralNetDiagram />
+          </div>
+
+          <div class="lg:col-span-7 space-y-8">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+              {
+                defaults.map((value, i) => (
+                  <div>
+                    <div class="flex justify-between font-mono-label text-xs mb-2">
+                      <span style="color: var(--muted);">x{['₁', '₂', '₃'][i]}</span>
+                      <span data-input-value={i}>{value.toFixed(2)}</span>
+                    </div>
+                    <input
+                      id={`sl-x${i + 1}`}
+                      data-input={i}
+                      type="range"
+                      min="-1"
+                      max="1"
+                      step="0.05"
+                      value={value}
+                      class="w-full cursor-pointer"
+                      aria-label={`Input x${i + 1}`}
+                    />
+                  </div>
+                ))
+              }
+            </div>
+
+            <div class="pt-6 border-t hairline grid grid-cols-2 sm:grid-cols-5 gap-4 font-mono-label text-xs">
+              <div>
+                <div style="color: var(--muted);">h₁</div>
+                <div id="h1-out" class="text-lg mt-1">0.00</div>
+              </div>
+              <div>
+                <div style="color: var(--muted);">h₂</div>
+                <div id="h2-out" class="text-lg mt-1">0.00</div>
+              </div>
+              <div>
+                <div style="color: var(--muted);">h₃</div>
+                <div id="h3-out" class="text-lg mt-1">0.00</div>
+              </div>
+              <div>
+                <div style="color: var(--muted);">h₄</div>
+                <div id="h4-out" class="text-lg mt-1">0.00</div>
+              </div>
+              <div class="col-span-2 sm:col-span-1 border-t sm:border-t-0 sm:border-l hairline pt-3 sm:pt-0 sm:pl-4">
+                <div style="color: var(--accent);">ŷ Output</div>
+                <div id="y-out" class="text-xl font-medium mt-1" style="color: var(--accent);">0.00</div>
+              </div>
+            </div>
+
+            <div class="lab-formula">
+              <span>h = <b id="act-formula" style="color: var(--text);">tanh</b>(W·x + b)</span>
+              <span>ŷ = sigmoid(v·h + c)</span>
+            </div>
+
+            <p class="text-xs leading-relaxed" style="color: var(--muted);">
+              Simulated feed-forward pass with illustrative fixed weights. This is a hand-built demo, not a
+              trained model.
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-14 pt-10 border-t hairline">
+          <div
+            class="flex flex-wrap items-center justify-between gap-3 mb-5 font-mono-label text-xs uppercase tracking-widest"
+            style="color: var(--muted);"
+          >
+            <span>3D Astrolabe · live neural lattice</span>
+            <span style="color: var(--accent);">drag · zoom · click to inspect</span>
+          </div>
+          <Astrolabe />
+        </div>
+      </section>
+
+      <!-- Selected Work Index -->
+      <section class="min-h-[85vh] flex flex-col justify-center py-20 border-t hairline">
+        <div class="flex items-end justify-between mb-10">
+          <div>
+            <span class="font-mono-label text-xs uppercase tracking-widest block mb-3" style="color: var(--accent);"
+              >Project showcase</span
+            >
+            <h2 class="font-display text-4xl sm:text-5xl">Three projects I have shipped</h2>
+            <p class="mt-4 text-sm sm:text-base max-w-xl" style="color: var(--muted);">
+              Three projects exploring applied machine learning, intelligent systems, and software engineering.
+              Each project includes a live demo and its source code.
+            </p>
+          </div>
+          <a
+            href="/projects"
+            class="interactive font-mono-label text-xs uppercase tracking-widest hidden sm:inline-block"
+            style="color: var(--accent);"
+          >
+            All Projects →
+          </a>
+        </div>
+
+        <div class="border-t hairline">
+          {
+            ordered.map((project, index) => (
+              <div
+                class="work-row interactive py-7 sm:py-8 flex items-center justify-between gap-6"
+                data-project={project.data.title}
+                role="button"
+                tabindex="0"
+              >
+                <div class="flex items-start sm:items-baseline gap-6 sm:gap-10 min-w-0">
+                  <span class="font-mono-label text-xs shrink-0" style="color: var(--muted);">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <div class="min-w-0">
+                    <h3 class="work-title font-display text-3xl sm:text-5xl leading-none">{project.data.title}</h3>
+                    <p class="text-sm mt-2 max-w-xl" style="color: var(--muted);">{project.data.summary}</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-6 shrink-0">
+                  <span class="hidden sm:inline font-mono-label text-xs uppercase tracking-wider" style="color: var(--muted);">
+                    {project.data.stack.slice(0, 2).join(' · ')}
+                  </span>
+                  <span class="font-mono-label text-sm" style="color: var(--accent);">↗</span>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <!-- Closing -->
+      <section class="py-20 sm:py-24 border-t hairline">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <a
+            href="/about"
+            class="interactive block p-8 rounded-2xl border hairline transition-transform hover:-translate-y-1"
+          >
+            <span class="font-mono-label text-xs uppercase tracking-widest" style="color: var(--accent);">About</span>
+            <h2 class="font-display text-3xl sm:text-4xl mt-3 mb-3">Student first, builder always</h2>
+            <p class="text-sm leading-relaxed" style="color: var(--muted);">
+              Education, skills and learning journey on one focused page.
+            </p>
+            <span class="inline-block mt-6 font-mono-label text-xs" style="color: var(--accent);">Open About →</span>
+          </a>
+
+          <div class="p-8 rounded-2xl border hairline">
+            <span class="font-mono-label text-xs uppercase tracking-widest" style="color: var(--accent);">Hire Me</span>
+            <h2 class="font-display text-3xl sm:text-4xl mt-3 mb-3">Simple process, clear communication</h2>
+            <p class="text-sm leading-relaxed" style="color: var(--muted);">
+              Availability, what I can help with and how to reach me.
+            </p>
+            <div class="flex flex-wrap items-center gap-4 mt-6">
+              <a href="/hire-me" class="font-mono-label text-xs" style="color: var(--accent);">Open Hire Me →</a>
+              <button
+                type="button"
+                id="copy-email"
+                class="interactive font-mono-label text-xs px-4 py-2 rounded-full border hairline"
+                data-email="ayaanmsrit@gmail.com"
+              >
+                Copy email
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="relative z-10 border-t hairline">
+      <div
+        class="max-w-6xl mx-auto px-6 sm:px-10 py-8 flex flex-wrap items-center justify-between gap-4 font-mono-label text-[10px] sm:text-[11px] uppercase tracking-widest"
+        style="color: var(--muted);"
+      >
+        <span>© {new Date().getFullYear()} Mohammed Ayaan Ahmed. Built with Astro.</span>
+        <button type="button" id="back-top" class="interactive hover:underline">Back to top ↑</button>
+      </div>
+    </footer>
+
+    <!-- Slide-Over Case Study Drawer -->
+    <div id="drawer-backdrop"></div>
+    <aside
+      id="case-drawer"
+      class="p-8 sm:p-10 flex flex-col justify-between"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="drawer-title"
+      aria-hidden="true"
+    >
+      <div>
+        <div class="flex items-center justify-between pb-6 mb-8 border-b hairline">
+          <span id="drawer-tag" class="font-mono-label text-xs uppercase tracking-widest" style="color: var(--accent);"></span>
+          <button
+            type="button"
+            id="drawer-close"
+            class="interactive font-mono-label text-xs uppercase tracking-widest"
+            style="color: var(--muted);"
+          >
+            Close ✕
+          </button>
+        </div>
+        <h2 id="drawer-title" class="font-display text-4xl sm:text-5xl mb-6"></h2>
+        <p id="drawer-desc" class="text-base leading-relaxed mb-8" style="color: var(--muted);"></p>
+        <div id="drawer-metrics" class="space-y-4 border-t hairline pt-6 font-mono-label text-xs"></div>
+      </div>
+      <a
+        href="/hire-me"
+        id="drawer-contact-btn"
+        class="interactive mt-10 w-full py-3.5 rounded-full font-mono-label text-xs uppercase tracking-widest text-center"
+        style="background-color: var(--accent); color: #faf7f1;"
+      >
+        Discuss This Project →
       </a>
-      <a class="card preview-card reveal" href="/hire-me">
-        <p class="eyebrow">Hire Me</p>
-        <h3>Simple process, clear communication</h3>
-        <p>Availability, what I can help with and how to reach me.</p>
-        <span class="arrow-link">Open Hire Me →</span>
-      </a>
+    </aside>
+
+    <div id="toast" class="toast-pill rounded-full px-5 py-2.5 text-xs font-mono-label uppercase tracking-wider" role="status" aria-live="polite">
+      <span id="toast-text"></span>
     </div>
-  </section>
-</BaseLayout>
+
+    <script type="application/json" id="project-data" set:html={JSON.stringify(projectData)}></script>
+
+    <script is:inline>
+      (function () {
+        const PROJECTS = JSON.parse(document.getElementById('project-data').textContent);
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        const state = {
+          dark: false,
+          scrollTarget: 0,
+          scrollCurrent: 0,
+          scrollVel: 0,
+          pointerX: 0,
+          pointerY: 0,
+          hoverActive: 0,
+          transitioning: false,
+          activation: 'tanh'
+        };
+
+        // --- Magnetic Cursor ---
+        const ring = document.getElementById('cursor-ring');
+        window.addEventListener('pointermove', (e) => {
+          state.pointerX = (e.clientX / window.innerWidth) * 2 - 1;
+          state.pointerY = (e.clientY / window.innerHeight) * 2 - 1;
+          ring.style.left = e.clientX + 'px';
+          ring.style.top = e.clientY + 'px';
+          ring.classList.add('active');
+        }, { passive: true });
+        document.addEventListener('pointerover', (e) => {
+          if (e.target.closest('.interactive')) ring.classList.add('hovering');
+        });
+        document.addEventListener('pointerout', (e) => {
+          if (e.target.closest('.interactive')) ring.classList.remove('hovering');
+        });
+
+        // --- Main GLSL Sculpture ---
+        const glCanvas = document.getElementById('gl-canvas');
+        const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, alpha: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.set(0, 0, 5.2);
+
+        const uniforms = {
+          uTime: { value: 0 },
+          uScroll: { value: 0 },
+          uVelocity: { value: 0 },
+          uMouse: { value: new THREE.Vector2(0, 0) },
+          uDarkMode: { value: 0 },
+          uAccentMix: { value: 0 },
+          uRouteIndex: { value: 0 }
+        };
+
+        const vertexShader = `
+          uniform float uTime;
+          uniform float uScroll;
+          uniform float uVelocity;
+          uniform vec2 uMouse;
+          uniform float uRouteIndex;
+          varying vec3 vNormal;
+          varying vec3 vViewPos;
+          varying float vDisp;
+
+          float waveField(vec3 p, float t) {
+            float freq = 1.65 + uScroll * 1.7 + uRouteIndex * 0.35;
+            float n = sin(p.x * freq + t) * cos(p.y * freq - t * 0.8) * sin(p.z * freq + t * 0.6);
+            n += 0.42 * sin(p.y * 3.2 - t * 1.3 + uScroll * 5.5);
+            return n;
+          }
+
+          void main() {
+            vec3 pos = position;
+            float disp = waveField(pos, uTime * 0.6);
+            float amp = 0.22 + abs(uVelocity) * 0.16 + length(uMouse) * 0.08;
+            pos += normal * disp * amp;
+
+            vDisp = disp;
+            vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
+            vViewPos = -mvPos.xyz;
+            vNormal = normalize(normalMatrix * normal);
+            gl_Position = projectionMatrix * mvPos;
+          }
+        `;
+
+        const fragmentShader = `
+          uniform float uDarkMode;
+          uniform float uAccentMix;
+          varying vec3 vNormal;
+          varying vec3 vViewPos;
+          varying float vDisp;
+
+          void main() {
+            vec3 N = normalize(vNormal);
+            vec3 V = normalize(vViewPos);
+            float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.5);
+
+            vec3 paperBase = vec3(0.93, 0.90, 0.85);
+            vec3 darkBase = vec3(0.06, 0.06, 0.075);
+            vec3 baseCol = mix(paperBase, darkBase, uDarkMode);
+
+            vec3 terracotta = mix(vec3(0.70, 0.29, 0.125), vec3(0.83, 0.46, 0.30), uDarkMode);
+            vec3 shadowInk = mix(vec3(0.20, 0.16, 0.13), vec3(0.95, 0.93, 0.89), uDarkMode);
+
+            vec3 col = mix(baseCol, shadowInk, smoothstep(-0.4, 0.85, vDisp) * mix(0.18, 0.35, uDarkMode));
+            col = mix(col, terracotta, fresnel * (0.72 + uAccentMix * 0.28));
+
+            float alpha = mix(0.78, 0.88, uDarkMode);
+            gl_FragColor = vec4(col, alpha);
+          }
+        `;
+
+        const sculpture = new THREE.Mesh(
+          new THREE.IcosahedronGeometry(1.75, 48),
+          new THREE.ShaderMaterial({ uniforms, vertexShader, fragmentShader, transparent: true })
+        );
+        sculpture.position.set(1.45, -0.1, 0);
+        scene.add(sculpture);
+
+        // --- GLSL Wave-Curtain Page Transition ---
+        const transCanvas = document.getElementById('transition-shader');
+        const transRenderer = new THREE.WebGLRenderer({ canvas: transCanvas, antialias: true, alpha: true });
+        transRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        transRenderer.setSize(window.innerWidth, window.innerHeight);
+
+        const transScene = new THREE.Scene();
+        const transCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+        const transUniforms = {
+          uProgress: { value: 0 },
+          uDarkMode: { value: 0 }
+        };
+        const transMat = new THREE.ShaderMaterial({
+          uniforms: transUniforms,
+          transparent: true,
+          vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position, 1.0); }`,
+          fragmentShader: `
+            uniform float uProgress;
+            uniform float uDarkMode;
+            varying vec2 vUv;
+            void main() {
+              float wave = sin(vUv.y * 8.0) * 0.04;
+              float edge = uProgress * 1.25 - 0.12;
+              float mask = smoothstep(edge - 0.08, edge + 0.08, vUv.x + wave);
+              float alpha = uProgress < 0.5 ? (1.0 - mask) : mask;
+              float reveal = smoothstep(0.0, 0.15, sin(uProgress * 3.14159));
+              vec3 bg = mix(vec3(0.980, 0.968, 0.945), vec3(0.035, 0.035, 0.043), uDarkMode);
+              vec3 terra = mix(vec3(0.70, 0.29, 0.125), vec3(0.83, 0.46, 0.30), uDarkMode);
+              float rim = smoothstep(0.06, 0.0, abs((vUv.x + wave) - edge));
+              vec3 col = mix(bg, terra, rim * 0.55);
+              gl_FragColor = vec4(col, alpha * reveal);
+            }
+          `
+        });
+        transScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), transMat));
+
+        // --- Thinking Lab Math (3 -> 4 -> 1) ---
+        const W1 = [
+          [0.8, -0.4, 0.5],
+          [-0.6, 0.9, 0.3],
+          [0.4, 0.5, -0.7],
+          [-0.3, -0.6, 0.8]
+        ];
+        const W2 = [0.7, -0.5, 0.6, 0.4];
+        const sigmoid = (z) => 1 / (1 + Math.exp(-z));
+        const hiddenAct = (z) => (state.activation === 'tanh' ? Math.tanh(z) : sigmoid(z));
+
+        function updateLab() {
+          const x1 = Number(document.getElementById('sl-x1').value);
+          const x2 = Number(document.getElementById('sl-x2').value);
+          const x3 = Number(document.getElementById('sl-x3').value);
+          document.querySelectorAll('[data-input-value]').forEach((el, i) => {
+            el.textContent = [x1, x2, x3][i].toFixed(2);
+          });
+
+          const h = W1.map((row) => hiddenAct(row[0] * x1 + row[1] * x2 + row[2] * x3));
+          h.forEach((v, i) => {
+            document.getElementById(`h${i + 1}-out`).textContent = v.toFixed(2);
+          });
+          const y = sigmoid(h.reduce((acc, v, i) => acc + v * W2[i], 0));
+          document.getElementById('y-out').textContent = y.toFixed(2);
+        }
+
+        ['sl-x1', 'sl-x2', 'sl-x3'].forEach((id) => {
+          document.getElementById(id).addEventListener('input', updateLab);
+        });
+
+        function setActivation(name) {
+          state.activation = name;
+          const tanhBtn = document.getElementById('act-tanh');
+          const sigBtn = document.getElementById('act-sigmoid');
+          const active = name === 'tanh' ? tanhBtn : sigBtn;
+          const idle = name === 'tanh' ? sigBtn : tanhBtn;
+          active.style.borderColor = 'var(--accent)';
+          active.style.color = 'var(--accent)';
+          active.setAttribute('aria-pressed', 'true');
+          idle.style.borderColor = 'var(--line)';
+          idle.style.color = 'var(--muted)';
+          idle.setAttribute('aria-pressed', 'false');
+          document.getElementById('act-formula').textContent = name;
+          updateLab();
+        }
+        document.getElementById('act-tanh').addEventListener('click', () => setActivation('tanh'));
+        document.getElementById('act-sigmoid').addEventListener('click', () => setActivation('sigmoid'));
+
+        // --- Scroll progress ---
+        function updateScroll() {
+          const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+          state.scrollTarget = Math.min(1, Math.max(0, window.scrollY / maxS));
+        }
+        window.addEventListener('scroll', updateScroll, { passive: true });
+
+        // --- Page transition for real navigation ---
+        function navigateTo(url) {
+          if (url === '/') {
+            window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+            return;
+          }
+          if (reduceMotion) {
+            window.location.href = url;
+            return;
+          }
+          if (state.transitioning) return;
+          state.transitioning = true;
+          const start = performance.now();
+          const duration = 680;
+
+          function step(now) {
+            const p = Math.min(1, (now - start) / duration);
+            transUniforms.uProgress.value = p;
+            transRenderer.render(transScene, transCam);
+            if (p < 1) requestAnimationFrame(step);
+            else window.location.href = url;
+          }
+          requestAnimationFrame(step);
+        }
+
+        document.addEventListener('click', (e) => {
+          const a = e.target.closest('a[href^="/"]');
+          if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          if (a.target === '_blank') return;
+          e.preventDefault();
+          navigateTo(a.getAttribute('href'));
+        });
+
+        // --- Case drawer ---
+        const drawer = document.getElementById('case-drawer');
+        const backdrop = document.getElementById('drawer-backdrop');
+        let lastFocused = null;
+
+        function openCase(name) {
+          const p = PROJECTS[name];
+          if (!p) return;
+          lastFocused = document.activeElement;
+          document.getElementById('drawer-tag').textContent = p.tag;
+          document.getElementById('drawer-title').textContent = name;
+          document.getElementById('drawer-desc').textContent = p.desc;
+          document.getElementById('drawer-metrics').innerHTML = `
+            <div class="flex justify-between gap-6 pb-3 border-b hairline">
+              <span style="color: var(--muted);">Stack</span>
+              <span class="text-right">${p.stack.join(' · ')}</span>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <a class="drawer-link primary" href="${p.live}" target="_blank" rel="noopener noreferrer">Live Demo ↗</a>
+              <a class="drawer-link" href="${p.repo}" target="_blank" rel="noopener noreferrer">Source Code ↗</a>
+              <a class="drawer-link" href="${p.slug}">Full Brief →</a>
+            </div>
+          `;
+          drawer.classList.add('open');
+          drawer.setAttribute('aria-hidden', 'false');
+          backdrop.classList.add('open');
+          document.documentElement.classList.add('drawer-lock');
+          document.getElementById('drawer-close').focus();
+        }
+
+        function closeCase() {
+          drawer.classList.remove('open');
+          drawer.setAttribute('aria-hidden', 'true');
+          backdrop.classList.remove('open');
+          document.documentElement.classList.remove('drawer-lock');
+          if (lastFocused && lastFocused.focus) lastFocused.focus();
+        }
+
+        document.getElementById('drawer-close').addEventListener('click', closeCase);
+        backdrop.addEventListener('click', closeCase);
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && drawer.classList.contains('open')) closeCase();
+        });
+
+        document.querySelectorAll('.work-row').forEach((row) => {
+          const open = () => openCase(row.dataset.project);
+          row.addEventListener('click', open);
+          row.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              open();
+            }
+          });
+          row.addEventListener('pointerenter', () => { state.hoverActive = 1; });
+          row.addEventListener('pointerleave', () => { state.hoverActive = 0; });
+        });
+
+        document.getElementById('drawer-contact-btn').addEventListener('click', (e) => {
+          e.preventDefault();
+          closeCase();
+          navigateTo('/hire-me');
+        });
+
+        // --- Theme ---
+        const themeBtn = document.getElementById('theme-btn');
+        themeBtn.addEventListener('click', () => {
+          state.dark = !state.dark;
+          document.documentElement.classList.toggle('dark', state.dark);
+          document.getElementById('theme-text').textContent = state.dark ? 'Warm Paper' : 'Night Ink';
+          themeBtn.setAttribute('aria-pressed', String(state.dark));
+          uniforms.uDarkMode.value = state.dark ? 1 : 0;
+          transUniforms.uDarkMode.value = state.dark ? 1 : 0;
+
+          // Keep the embedded astrolabe's theme in sync once it has mounted.
+          const astroStage = document.querySelector('[data-astrolabe-stage]');
+          const astroThemeBtn = document.querySelector('[data-theme-toggle]');
+          if (astroStage && astroThemeBtn && astroStage.classList.contains('is-dark') !== state.dark) {
+            astroThemeBtn.click();
+          }
+        });
+
+        // --- Toast + copy email ---
+        const toast = document.getElementById('toast');
+        const toastText = document.getElementById('toast-text');
+        let toastTimer = null;
+
+        function showToast(message) {
+          toastText.textContent = message;
+          toast.classList.add('show');
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
+        }
+
+        document.getElementById('copy-email').addEventListener('click', async (e) => {
+          const email = e.currentTarget.dataset.email;
+          try {
+            await navigator.clipboard.writeText(email);
+            showToast(`Copied ${email}`);
+          } catch {
+            const ta = document.createElement('textarea');
+            ta.value = email;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            let ok = false;
+            try { ok = document.execCommand('copy'); } catch {}
+            ta.remove();
+            showToast(ok ? `Copied ${email}` : email);
+          }
+        });
+
+        // --- Misc controls ---
+        document.getElementById('scroll-lab-btn').addEventListener('click', () => {
+          document.getElementById('thinking-lab').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+        });
+        document.getElementById('back-top').addEventListener('click', () => {
+          window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+        });
+
+        // --- Render loop ---
+        let clock = 0;
+        function animate() {
+          requestAnimationFrame(animate);
+          if (!reduceMotion) clock += 0.016;
+
+          const prev = state.scrollCurrent;
+          state.scrollCurrent += (state.scrollTarget - state.scrollCurrent) * 0.08;
+          state.scrollVel = (state.scrollCurrent - prev) * 40;
+
+          uniforms.uTime.value = clock;
+          uniforms.uScroll.value = state.scrollCurrent;
+          uniforms.uVelocity.value = state.scrollVel;
+          uniforms.uMouse.value.set(state.pointerX, state.pointerY);
+          uniforms.uAccentMix.value += (state.hoverActive - uniforms.uAccentMix.value) * 0.08;
+
+          const s = state.scrollCurrent;
+          sculpture.position.x = 1.45 - s * 2.5 + state.pointerX * 0.35;
+          sculpture.position.y = -0.1 + Math.sin(s * Math.PI) * 0.45 - state.pointerY * 0.25;
+          sculpture.rotation.y = clock * 0.14 + s * Math.PI * 1.4 + state.pointerX * 0.4;
+          sculpture.rotation.x = clock * 0.08 + state.pointerY * 0.3;
+
+          const bar = document.getElementById('scroll-bar');
+          const idx = document.getElementById('scroll-index');
+          if (bar) bar.style.height = Math.max(12, Math.round(s * 100)) + '%';
+          if (idx) idx.textContent = '0' + Math.min(4, Math.floor(s * 3.99) + 1);
+
+          renderer.render(scene, camera);
+        }
+
+        window.addEventListener('resize', () => {
+          const w = window.innerWidth;
+          const h = window.innerHeight;
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h);
+          transRenderer.setSize(w, h);
+        });
+
+        updateLab();
+        updateScroll();
+        animate();
+      })();
+    </script>
+  </body>
+</html>

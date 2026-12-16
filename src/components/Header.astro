@@ -20,6 +20,7 @@ const link = (href: string, label: string) =>
     <button class="menu-btn" data-menu aria-label="Toggle menu">Menu</button>
 
     <nav class="nav" data-nav aria-label="Primary">
+      <Fragment set:html={link('/', 'Home')} />
       <Fragment set:html={link('/projects', 'Work')} />
       <Fragment set:html={link('/about', 'About')} />
       <Fragment set:html={link('/ask', 'Ask Ahmed')} />

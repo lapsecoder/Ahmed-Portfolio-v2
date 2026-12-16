@@ -1,0 +1,124 @@
+---
+/**
+ * Editorial page-transition curtain.
+ * - Entrance: slides away on every page load (pure CSS, so it still works without JS).
+ * - Exit: intercepts internal link clicks, covers the page, then navigates.
+ * The homepage already owns a shader-based exit transition, so the click
+ * interception is skipped there and only the entrance curtain plays.
+ */
+---
+
+<div class="page-transition" data-page-transition aria-hidden="true">
+  <span class="page-transition-mark">MAA<span>.</span></span>
+</div>
+
+<style>
+  .page-transition {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: grid;
+    place-items: center;
+    background: var(--bg, var(--paper, #faf7f1));
+    color: var(--text, var(--ink, #1b1813));
+    pointer-events: none;
+    will-change: transform;
+    animation: page-enter 0.65s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+  }
+
+  .page-transition::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: var(--accent, #b34a20);
+    opacity: 0.7;
+  }
+
+  .page-transition-mark {
+    font-family: var(--font-display, 'Fraunces', Georgia, serif);
+    font-size: 1.6rem;
+    letter-spacing: -0.02em;
+  }
+
+  .page-transition-mark span {
+    color: var(--accent, #b34a20);
+  }
+
+  .page-transition.is-leaving {
+    animation: page-leave 0.45s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+  }
+
+  @keyframes page-enter {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(-101%);
+    }
+  }
+
+  @keyframes page-leave {
+    from {
+      transform: translateY(101%);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .page-transition {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const overlay = document.querySelector<HTMLElement>('[data-page-transition]');
+
+  if (overlay) {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    // The homepage runs its own WebGL wave-curtain exit, so don't double up there.
+    const hasShaderTransition = () => Boolean(document.getElementById('transition-shader'));
+
+    document.addEventListener('click', (event) => {
+      if (reduceMotion.matches || hasShaderTransition()) return;
+
+      const anchor = (event.target as HTMLElement).closest<HTMLAnchorElement>('a[href]');
+      if (!anchor || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (anchor.target === '_blank' || anchor.hasAttribute('download')) return;
+
+      const raw = anchor.getAttribute('href') ?? '';
+      if (!raw || raw.startsWith('#')) return;
+
+      const url = new URL(anchor.href, window.location.href);
+      if (!/^https?:$/.test(url.protocol) || url.origin !== window.location.origin) return;
+      if (url.pathname === window.location.pathname && url.hash && !url.search) return;
+
+      event.preventDefault();
+
+      overlay.classList.remove('is-leaving');
+      void overlay.offsetWidth; // restart the animation
+      overlay.classList.add('is-leaving');
+
+      let navigated = false;
+      const go = () => {
+        if (navigated) return;
+        navigated = true;
+        window.location.href = url.href;
+      };
+
+      overlay.addEventListener('animationend', go, { once: true });
+      window.setTimeout(go, 700);
+    });
+
+    // Coming back from the back/forward cache should never show a closed curtain.
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted) overlay.classList.remove('is-leaving');
+    });
+  }
+</script>

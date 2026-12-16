@@ -10,6 +10,7 @@
   --accent-ink: #8c3715;
   --moss: #22372b;
   --card: #fffdf8;
+  --on-accent: #fff;
   --radius: 14px;
   --max: 1160px;
   --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
@@ -29,6 +30,7 @@ html.dark {
   --accent-ink: #e8936d;
   --moss: #6fa887;
   --card: #111114;
+  --on-accent: #09090b;
 }
 
 html.dark body::before {

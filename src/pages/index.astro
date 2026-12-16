@@ -119,6 +119,12 @@ const defaults = [0.6, -0.4, 0.8];
         height: 100%;
         z-index: 50;
         pointer-events: none;
+        background-color: transparent;
+        transition: background-color 0.25s ease;
+      }
+
+      #transition-shader.is-covering {
+        background-color: var(--bg);
       }
 
       .grain {
@@ -250,7 +256,7 @@ const defaults = [0.6, -0.4, 0.8];
       .drawer-link.primary {
         background-color: var(--accent);
         border-color: var(--accent);
-        color: #faf7f1;
+        color: var(--bg);
       }
       .drawer-link.primary:hover { background-color: var(--text); border-color: var(--text); color: var(--bg); }
 
@@ -373,7 +379,7 @@ const defaults = [0.6, -0.4, 0.8];
               <a
                 href="/projects"
                 class="interactive font-mono-label text-xs uppercase tracking-widest px-6 py-3.5 rounded-full transition-transform hover:-translate-y-0.5"
-                style="background-color: var(--accent); color: #faf7f1;"
+                style="background-color: var(--accent); color: var(--bg);"
               >
                 View work →
               </a>
@@ -673,7 +679,7 @@ const defaults = [0.6, -0.4, 0.8];
         href="/hire-me"
         id="drawer-contact-btn"
         class="interactive mt-10 w-full py-3.5 rounded-full font-mono-label text-xs uppercase tracking-widest text-center"
-        style="background-color: var(--accent); color: #faf7f1;"
+        style="background-color: var(--accent); color: var(--bg);"
       >
         Discuss This Project →
       </a>
@@ -839,6 +845,10 @@ const defaults = [0.6, -0.4, 0.8];
         });
         transScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), transMat));
 
+        window.addEventListener('pageshow', (event) => {
+          if (event.persisted) transCanvas.classList.remove('is-covering');
+        });
+
         // --- Thinking Lab Math (3 -> 4 -> 1) ---
         const W1 = [
           [0.8, -0.4, 0.5],
@@ -913,6 +923,10 @@ const defaults = [0.6, -0.4, 0.8];
           function step(now) {
             const p = Math.min(1, (now - start) / duration);
             transUniforms.uProgress.value = p;
+            // The wave wipe alone never covers the whole viewport, so fade the
+            // canvas to the paper colour before navigating to avoid a flash of
+            // the outgoing page.
+            if (p > 0.5) transCanvas.classList.add('is-covering');
             transRenderer.render(transScene, transCam);
             if (p < 1) requestAnimationFrame(step);
             else window.location.href = url;

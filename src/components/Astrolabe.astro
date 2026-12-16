@@ -1154,7 +1154,7 @@
 
   function mountWhenVisible(stage: HTMLElement) {
     try {
-      if (localStorage.getItem('astrolabe-theme') === 'dark') stage.classList.add('is-dark');
+      if (localStorage.getItem('theme') === 'dark') stage.classList.add('is-dark');
     } catch {
       /* storage may be unavailable */
     }

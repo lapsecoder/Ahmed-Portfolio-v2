@@ -20,6 +20,15 @@ const fullTitle = title === 'Home' ? 'Mohammed Ayaan Ahmed, Diploma CS AIML Stud
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      (function () {
+        try {
+          if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta property="og:title" content={fullTitle} />
@@ -85,6 +94,39 @@ const fullTitle = title === 'Home' ? 'Mohammed Ayaan Ahmed, Diploma CS AIML Stud
       const onScroll = () => header?.classList.toggle('scrolled', window.scrollY > 12);
       onScroll();
       window.addEventListener('scroll', onScroll, { passive: true });
+
+      const themeBtn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+      const themeLabel = document.querySelector<HTMLElement>('[data-theme-label]');
+      const themeIcon = document.querySelector<HTMLElement>('[data-theme-icon]');
+
+      const renderTheme = () => {
+        const dark = document.documentElement.classList.contains('dark');
+        if (themeBtn) {
+          themeBtn.setAttribute('aria-pressed', String(dark));
+          themeBtn.setAttribute('title', dark ? 'Switch to light mode' : 'Switch to dark mode');
+        }
+        if (themeLabel) themeLabel.textContent = dark ? 'Warm Paper' : 'Night Ink';
+        if (themeIcon) themeIcon.textContent = dark ? '☀' : '☾';
+      };
+
+      const applyTheme = (dark: boolean, persist = true) => {
+        document.documentElement.classList.toggle('dark', dark);
+        if (persist) {
+          try {
+            localStorage.setItem('theme', dark ? 'dark' : 'light');
+          } catch {
+            /* storage may be unavailable */
+          }
+        }
+        renderTheme();
+        window.dispatchEvent(new CustomEvent('themechange', { detail: { dark } }));
+      };
+
+      themeBtn?.addEventListener('click', () => {
+        applyTheme(!document.documentElement.classList.contains('dark'));
+      });
+
+      renderTheme();
     </script>
 
     <script is:inline>
@@ -111,6 +153,11 @@ const fullTitle = title === 'Home' ? 'Mohammed Ayaan Ahmed, Diploma CS AIML Stud
           uAccentMix: { value: 0 },
           uRouteIndex: { value: 0 }
         };
+
+        uniforms.uDarkMode.value = document.documentElement.classList.contains('dark') ? 1 : 0;
+        window.addEventListener('themechange', (event) => {
+          uniforms.uDarkMode.value = event.detail.dark ? 1 : 0;
+        });
 
         const vertexShader = `
           uniform float uTime;

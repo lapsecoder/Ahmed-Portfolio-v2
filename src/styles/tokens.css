@@ -17,6 +17,33 @@
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
+html.dark {
+  --paper: #09090b;
+  --paper-warm: #121216;
+  --ink: #f3f0ea;
+  --ink-soft: #c9c4ba;
+  --muted: #918b80;
+  --line: #232327;
+  --line-strong: #35353b;
+  --accent: #d4764e;
+  --accent-ink: #e8936d;
+  --moss: #6fa887;
+  --card: #111114;
+}
+
+html.dark body::before {
+  opacity: 0.16;
+}
+
+html.dark ::selection {
+  background: var(--accent);
+  color: #09090b;
+}
+
+body {
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
 * {
   box-sizing: border-box;
 }

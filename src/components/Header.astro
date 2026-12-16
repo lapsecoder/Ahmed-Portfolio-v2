@@ -19,13 +19,26 @@ const link = (href: string, label: string) =>
 
     <button class="menu-btn" data-menu aria-label="Toggle menu">Menu</button>
 
-    <nav class="nav" data-nav aria-label="Primary">
-      <Fragment set:html={link('/', 'Home')} />
-      <Fragment set:html={link('/projects', 'Work')} />
-      <Fragment set:html={link('/about', 'About')} />
-      <Fragment set:html={link('/ask', 'Ask Ahmed')} />
-      <Fragment set:html={link('/hire-me', 'Hire Me')} />
-      <a class="nav-cta" href="mailto:ayaanmsrit@gmail.com">Email me</a>
-    </nav>
+    <div class="nav-cluster">
+      <nav class="nav" data-nav aria-label="Primary">
+        <Fragment set:html={link('/', 'Home')} />
+        <Fragment set:html={link('/projects', 'Work')} />
+        <Fragment set:html={link('/about', 'About')} />
+        <Fragment set:html={link('/ask', 'Ask Ahmed')} />
+        <Fragment set:html={link('/hire-me', 'Hire Me')} />
+        <a class="nav-cta" href="mailto:ayaanmsrit@gmail.com">Email me</a>
+      </nav>
+
+      <button
+        class="theme-btn"
+        type="button"
+        data-theme-toggle
+        aria-pressed="false"
+        title="Toggle dark mode"
+      >
+        <span class="theme-btn-icon" data-theme-icon aria-hidden="true">☾</span>
+        <span class="theme-btn-text" data-theme-label>Night Ink</span>
+      </button>
+    </div>
   </div>
 </header>

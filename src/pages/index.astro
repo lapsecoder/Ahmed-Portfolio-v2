@@ -30,6 +30,15 @@ const defaults = [0.6, -0.4, 0.8];
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      (function () {
+        try {
+          if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
     <title>Mohammed Ayaan Ahmed, Diploma CS AIML Student</title>
     <meta
       name="description"
@@ -682,7 +691,7 @@ const defaults = [0.6, -0.4, 0.8];
         const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
         const state = {
-          dark: false,
+          dark: document.documentElement.classList.contains('dark'),
           scrollTarget: 0,
           scrollCurrent: 0,
           scrollVel: 0,
@@ -724,7 +733,7 @@ const defaults = [0.6, -0.4, 0.8];
           uScroll: { value: 0 },
           uVelocity: { value: 0 },
           uMouse: { value: new THREE.Vector2(0, 0) },
-          uDarkMode: { value: 0 },
+          uDarkMode: { value: state.dark ? 1 : 0 },
           uAccentMix: { value: 0 },
           uRouteIndex: { value: 0 }
         };
@@ -804,7 +813,7 @@ const defaults = [0.6, -0.4, 0.8];
         const transCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
         const transUniforms = {
           uProgress: { value: 0 },
-          uDarkMode: { value: 0 }
+          uDarkMode: { value: state.dark ? 1 : 0 }
         };
         const transMat = new THREE.ShaderMaterial({
           uniforms: transUniforms,
@@ -984,21 +993,38 @@ const defaults = [0.6, -0.4, 0.8];
 
         // --- Theme ---
         const themeBtn = document.getElementById('theme-btn');
-        themeBtn.addEventListener('click', () => {
-          state.dark = !state.dark;
-          document.documentElement.classList.toggle('dark', state.dark);
-          document.getElementById('theme-text').textContent = state.dark ? 'Warm Paper' : 'Night Ink';
-          themeBtn.setAttribute('aria-pressed', String(state.dark));
-          uniforms.uDarkMode.value = state.dark ? 1 : 0;
-          transUniforms.uDarkMode.value = state.dark ? 1 : 0;
+
+        function setPageTheme(dark, persist = true) {
+          state.dark = dark;
+          document.documentElement.classList.toggle('dark', dark);
+          document.getElementById('theme-text').textContent = dark ? 'Warm Paper' : 'Night Ink';
+          themeBtn.setAttribute('aria-pressed', String(dark));
+          uniforms.uDarkMode.value = dark ? 1 : 0;
+          transUniforms.uDarkMode.value = dark ? 1 : 0;
+
+          if (persist) {
+            try {
+              localStorage.setItem('theme', dark ? 'dark' : 'light');
+            } catch {}
+          }
 
           // Keep the embedded astrolabe's theme in sync once it has mounted.
           const astroStage = document.querySelector('[data-astrolabe-stage]');
           const astroThemeBtn = document.querySelector('[data-theme-toggle]');
-          if (astroStage && astroThemeBtn && astroStage.classList.contains('is-dark') !== state.dark) {
+          if (astroStage && astroThemeBtn && astroStage.classList.contains('is-dark') !== dark) {
             astroThemeBtn.click();
           }
+        }
+
+        themeBtn.addEventListener('click', () => setPageTheme(!state.dark));
+
+        // If the astrolabe's own toggle is used, mirror it back to the page.
+        window.addEventListener('astrolabe-theme', (event) => {
+          const dark = event.detail.dark;
+          if (dark !== state.dark) setPageTheme(dark);
         });
+
+        setPageTheme(state.dark, false);
 
         // --- Toast + copy email ---
         const toast = document.getElementById('toast');

@@ -1670,10 +1670,11 @@
       renderThemeButton();
       if (persist) {
         try {
-          localStorage.setItem('astrolabe-theme', isDark ? 'dark' : 'paper');
+          localStorage.setItem('theme', isDark ? 'dark' : 'light');
         } catch {
           /* storage may be unavailable */
         }
+        window.dispatchEvent(new CustomEvent('astrolabe-theme', { detail: { dark: isDark } }));
       }
     }
 

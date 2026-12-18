@@ -1,0 +1,637 @@
+<canvas class="ink-canvas" data-ink-canvas aria-hidden="true"></canvas>
+
+<style is:global>
+  :root {
+    --paper-2: var(--paper-warm, #f3eee3);
+    --xray-bg: #171410;
+    --xray-ink: #f4eee3;
+    --xray-accent: #e07645;
+    --xray-line: rgba(244, 238, 227, 0.16);
+  }
+
+  html.dark {
+    --xray-bg: #faf7f1;
+    --xray-ink: #1b1813;
+    --xray-accent: #b34a20;
+    --xray-line: rgba(27, 24, 19, 0.16);
+  }
+
+  .ink-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .xray-stage {
+    position: relative;
+    overflow: hidden;
+    cursor: crosshair;
+    --lens-r: 124px;
+    --lx: 62%;
+    --ly: 44%;
+  }
+
+  .project-card.xray-stage {
+    display: block;
+    padding: 0;
+  }
+
+  .xray-surface .project-body {
+    flex: 1;
+  }
+
+  .xray-stage.full-xray .project-actions {
+    pointer-events: none;
+  }
+
+  .xray-surface {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px;
+  }
+
+  .xray-blueprint {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 20px;
+    background-color: var(--xray-bg);
+    color: var(--xray-ink);
+    background-image:
+      linear-gradient(var(--xray-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--xray-line) 1px, transparent 1px);
+    background-size: 34px 34px;
+    clip-path: circle(var(--lens-r) at var(--lx) var(--ly));
+    transition: clip-path 110ms cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+
+  .xray-stage.full-xray .xray-blueprint {
+    clip-path: circle(150% at 50% 50%);
+    transition: clip-path 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .xray-lens {
+    position: absolute;
+    left: var(--lx);
+    top: var(--ly);
+    z-index: 4;
+    width: calc(var(--lens-r) * 2);
+    height: calc(var(--lens-r) * 2);
+    transform: translate(-50%, -50%);
+    border: 1.5px solid var(--accent);
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 20%, transparent),
+      inset 0 0 28px color-mix(in srgb, var(--accent) 12%, transparent);
+    pointer-events: none;
+  }
+
+  .xray-stage.full-xray .xray-lens {
+    opacity: 0;
+  }
+
+  .xray-code {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    line-height: 1.75;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: var(--xray-ink);
+  }
+
+  .xray-source {
+    margin-bottom: 6px;
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    letter-spacing: 0.04em;
+    color: var(--xray-accent);
+  }
+
+  .xray-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .xray-chip {
+    padding: 3px 7px;
+    border: 1px solid var(--xray-line);
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    letter-spacing: 0.04em;
+    color: var(--xray-ink);
+  }
+
+  .xray-repo {
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    color: var(--xray-accent);
+    overflow-wrap: anywhere;
+  }
+
+  .xray-toggle {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 5;
+    padding: 5px 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--card) 86%, transparent);
+    color: var(--ink-soft);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .xray-toggle:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .grav-char {
+    display: inline-block;
+    will-change: transform;
+  }
+
+  .grav-dot {
+    color: var(--accent);
+    cursor: pointer;
+  }
+
+  .grav-dot:focus-visible,
+  .brand-mark-dot:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+
+  .brand-mark-dot {
+    color: var(--accent);
+    cursor: pointer;
+  }
+
+  .desk-arena {
+    position: relative;
+    height: 380px;
+    overflow: hidden;
+    border: 1px dashed var(--line-strong);
+    border-radius: 24px;
+    touch-action: none;
+  }
+
+  .desk-arena .scatter-card:nth-child(1) {
+    transform: translate3d(26px, 44px, 0) rotate(-9deg);
+  }
+
+  .desk-arena .scatter-card:nth-child(2) {
+    transform: translate3d(208px, 118px, 0) rotate(-4.5deg);
+  }
+
+  .desk-arena .scatter-card:nth-child(3) {
+    transform: translate3d(390px, 44px, 0) rotate(0deg);
+  }
+
+  .desk-arena .scatter-card:nth-child(4) {
+    transform: translate3d(572px, 118px, 0) rotate(4.5deg);
+  }
+
+  .desk-arena .scatter-card:nth-child(5) {
+    transform: translate3d(754px, 44px, 0) rotate(9deg);
+  }
+
+  .scatter-card {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 196px;
+    padding: 16px;
+    border: 1px solid var(--line-strong);
+    border-radius: 16px;
+    background: var(--card);
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+    will-change: transform;
+  }
+
+  .scatter-card:active {
+    cursor: grabbing;
+    z-index: 20 !important;
+  }
+
+  .scatter-card small {
+    display: block;
+    margin-bottom: 6px;
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .scatter-card strong {
+    display: block;
+    margin-bottom: 4px;
+    font-family: var(--font-display);
+    font-size: 19px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  .scatter-card span {
+    display: block;
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+
+  .desk-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .desk-toolbar p {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  @media (max-width: 600px) {
+    .xray-stage {
+      --lens-r: 92px;
+    }
+
+    .desk-arena {
+      height: 420px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .xray-blueprint {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const root = document.documentElement;
+
+  const initInk = () => {
+    const canvas = document.querySelector('[data-ink-canvas]');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const blooms = [];
+
+    const spawn = (x, y, count = 1, speed = 1) => {
+      for (let i = 0; i < count; i += 1) {
+        const angle = Math.random() * Math.PI * 2;
+        const velocity = (0.24 + Math.random() * 1.1) * speed;
+        blooms.push({
+          x,
+          y,
+          vx: Math.cos(angle) * velocity,
+          vy: Math.sin(angle) * velocity,
+          r: 18 + Math.random() * 24,
+          maxR: 92 + Math.random() * 90,
+          alpha: 0.08 + Math.random() * 0.05,
+          warm: Math.random() > 0.36,
+        });
+      }
+      if (blooms.length > 70) blooms.splice(0, blooms.length - 70);
+    };
+
+    let lx = -100;
+    let ly = -100;
+    const onMove = (event) => {
+      if (Math.hypot(event.clientX - lx, event.clientY - ly) <= 16) return;
+      spawn(event.clientX, event.clientY, 1, 0.72);
+      lx = event.clientX;
+      ly = event.clientY;
+    };
+    document.addEventListener('pointermove', onMove, { passive: true });
+
+    const frame = () => {
+      requestAnimationFrame(frame);
+      if (!blooms.length) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+      if (canvas.width !== width * dpr || canvas.height !== height * dpr) {
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      ctx.clearRect(0, 0, width, height);
+      const dark = root.classList.contains('dark');
+      for (let i = blooms.length - 1; i >= 0; i -= 1) {
+        const bloom = blooms[i];
+        bloom.x += bloom.vx;
+        bloom.y += bloom.vy;
+        bloom.vx *= 0.985;
+        bloom.vy *= 0.985;
+        bloom.r += (bloom.maxR - bloom.r) * 0.018;
+        bloom.alpha *= 0.988;
+        if (bloom.alpha < 0.004) {
+          blooms.splice(i, 1);
+          continue;
+        }
+        const gradient = ctx.createRadialGradient(bloom.x, bloom.y, bloom.r * 0.1, bloom.x, bloom.y, bloom.r);
+        const tone = bloom.warm
+          ? dark ? '222,111,64' : '179,74,32'
+          : dark ? '243,237,226' : '27,24,19';
+        gradient.addColorStop(0, `rgba(${tone},${bloom.warm ? bloom.alpha : bloom.alpha * 0.7})`);
+        gradient.addColorStop(1, `rgba(${tone},0)`);
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.arc(bloom.x, bloom.y, bloom.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    };
+    frame();
+  };
+
+  const initXray = () => {
+    document.querySelectorAll('[data-xray-stage]').forEach((stage) => {
+      let tx = 0.65;
+      let ty = 0.44;
+      let cx = 0.65;
+      let cy = 0.44;
+      let auto = true;
+      let full = false;
+      let t = Math.random() * 8;
+
+      const toggle = stage.querySelector('[data-xray-toggle]');
+      const setFull = (value) => {
+        full = value;
+        stage.classList.toggle('full-xray', full);
+        if (toggle) {
+          toggle.setAttribute('aria-pressed', String(full));
+          toggle.textContent = full ? 'Exit X-Ray' : 'Full X-Ray';
+        }
+      };
+
+      stage.addEventListener('pointermove', (event) => {
+        auto = false;
+        const rect = stage.getBoundingClientRect();
+        tx = Math.max(0.02, Math.min(0.98, (event.clientX - rect.left) / rect.width));
+        ty = Math.max(0.02, Math.min(0.98, (event.clientY - rect.top) / rect.height));
+      });
+      stage.addEventListener('pointerleave', () => {
+        auto = true;
+      });
+      stage.addEventListener('click', (event) => {
+        if (event.target.closest('a, button')) return;
+        setFull(!full);
+      });
+      toggle?.addEventListener('click', (event) => {
+        event.stopPropagation();
+        setFull(!full);
+      });
+
+      const tick = () => {
+        requestAnimationFrame(tick);
+        if (document.hidden) return;
+        t += 0.012;
+        if (auto && !full) {
+          tx = 0.52 + Math.sin(t * 0.85) * 0.23;
+          ty = 0.5 + Math.cos(t * 0.6) * 0.16;
+        }
+        cx += (tx - cx) * 0.14;
+        cy += (ty - cy) * 0.14;
+        stage.style.setProperty('--lx', `${(cx * 100).toFixed(2)}%`);
+        stage.style.setProperty('--ly', `${(cy * 100).toFixed(2)}%`);
+      };
+      tick();
+    });
+  };
+
+  const initGravity = () => {
+    const target = document.querySelector('[data-gravity-target]') || document.querySelector('main h1');
+    if (!target) return;
+
+    const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT);
+    const textNodes = [];
+    while (walker.nextNode()) textNodes.push(walker.currentNode);
+    textNodes.forEach((node) => {
+      if (!node.nodeValue || !node.nodeValue.trim()) return;
+      const fragment = document.createDocumentFragment();
+      [...node.nodeValue].forEach((char) => {
+        if (char === ' ') {
+          fragment.appendChild(document.createTextNode(' '));
+          return;
+        }
+        const span = document.createElement('span');
+        span.className = 'grav-char';
+        span.textContent = char;
+        fragment.appendChild(span);
+      });
+      node.replaceWith(fragment);
+    });
+
+    const chars = [...target.querySelectorAll('.grav-char')];
+    const last = chars[chars.length - 1];
+    if (last && last.textContent === '.') {
+      last.dataset.gravityDot = '';
+      last.setAttribute('role', 'button');
+      last.setAttribute('tabindex', '0');
+      last.setAttribute('aria-label', 'Drop the headline letters');
+      last.classList.add('grav-dot');
+    }
+
+    const letters = chars
+      .filter((el) => !el.hasAttribute('data-gravity-dot'))
+      .map((el) => ({ el, x: 0, y: 0, vx: 0, vy: 0, rot: 0, vrot: 0 }));
+
+    if (!letters.length) return;
+    let dropped = false;
+    const floor = () => Math.max(90, parseFloat(getComputedStyle(target).fontSize) * 2.2);
+
+    const drop = (event) => {
+      event?.preventDefault();
+      event?.stopPropagation();
+      dropped = !dropped;
+      if (dropped) {
+        letters.forEach((letter) => {
+          letter.vx = (Math.random() - 0.5) * 9.5;
+          letter.vy = -(2.5 + Math.random() * 4);
+          letter.vrot = (Math.random() - 0.5) * 14;
+        });
+      }
+    };
+
+    document.querySelectorAll('[data-gravity-dot]').forEach((dot) => {
+      dot.addEventListener('click', drop);
+      dot.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') drop(event);
+      });
+    });
+
+    const tick = () => {
+      requestAnimationFrame(tick);
+      if (document.hidden) return;
+      const limit = floor();
+      let moving = dropped;
+      letters.forEach((letter) => {
+        if (dropped) {
+          letter.vy += 0.58;
+          letter.x += letter.vx;
+          letter.y += letter.vy;
+          letter.rot += letter.vrot;
+          if (letter.y > limit) {
+            letter.y = limit;
+            letter.vy *= -0.44;
+            letter.vx *= 0.85;
+            letter.vrot *= 0.76;
+          }
+        } else {
+          letter.x *= 0.86;
+          letter.y *= 0.86;
+          letter.rot *= 0.86;
+          if (Math.abs(letter.x) + Math.abs(letter.y) + Math.abs(letter.rot) > 0.05) moving = true;
+          else {
+            letter.x = 0;
+            letter.y = 0;
+            letter.rot = 0;
+          }
+        }
+        if (moving) {
+          letter.el.style.transform = `translate3d(${letter.x.toFixed(1)}px,${letter.y.toFixed(1)}px,0) rotate(${letter.rot.toFixed(1)}deg)`;
+        }
+      });
+    };
+    tick();
+  };
+
+  const initDesk = () => {
+    const arena = document.querySelector('[data-desk-arena]');
+    if (!arena) return;
+    const restack = document.querySelector('[data-desk-restack]');
+    const cards = [...arena.querySelectorAll('.scatter-card')].map((el, index) => ({
+      el,
+      index,
+      x: 0,
+      y: 0,
+      vx: 0,
+      vy: 0,
+      rot: 0,
+      drag: false,
+      ox: 0,
+      oy: 0,
+      lx: 0,
+      ly: 0,
+    }));
+
+    const reset = () => {
+      const width = Math.max(320, arena.clientWidth);
+      const step = Math.min(182, (width - 235) / 4);
+      cards.forEach((card, index) => {
+        card.x = 26 + index * step;
+        card.y = 44 + (index % 2) * 74;
+        card.vx = 0;
+        card.vy = 0;
+        card.rot = (index - 2) * 4.5;
+        card.el.style.zIndex = String(index + 1);
+      });
+    };
+
+    cards.forEach((card) => {
+      const el = card.el;
+      el.addEventListener('pointerdown', (event) => {
+        card.drag = true;
+        card.vx = 0;
+        card.vy = 0;
+        const rect = arena.getBoundingClientRect();
+        card.ox = event.clientX - rect.left - card.x;
+        card.oy = event.clientY - rect.top - card.y;
+        card.lx = event.clientX;
+        card.ly = event.clientY;
+        el.setPointerCapture(event.pointerId);
+      });
+      el.addEventListener('pointermove', (event) => {
+        if (!card.drag) return;
+        const rect = arena.getBoundingClientRect();
+        card.vx = (event.clientX - card.lx) * 0.65;
+        card.vy = (event.clientY - card.ly) * 0.65;
+        card.lx = event.clientX;
+        card.ly = event.clientY;
+        card.x = event.clientX - rect.left - card.ox;
+        card.y = event.clientY - rect.top - card.oy;
+      });
+      const release = () => {
+        card.drag = false;
+      };
+      el.addEventListener('pointerup', release);
+      el.addEventListener('pointercancel', release);
+    });
+
+    restack?.addEventListener('click', reset);
+    reset();
+
+    const tick = () => {
+      requestAnimationFrame(tick);
+      if (document.hidden || !cards.length) return;
+      const width = arena.clientWidth;
+      const height = arena.clientHeight;
+      cards.forEach((card) => {
+        if (!card.drag) {
+          card.x += card.vx;
+          card.y += card.vy;
+          card.vx *= 0.91;
+          card.vy *= 0.91;
+        }
+        const maxX = Math.max(0, width - 198);
+        const maxY = Math.max(0, height - 134);
+        if (card.x < 8) {
+          card.x = 8;
+          card.vx *= -0.5;
+        }
+        if (card.x > maxX) {
+          card.x = maxX;
+          card.vx *= -0.5;
+        }
+        if (card.y < 8) {
+          card.y = 8;
+          card.vy *= -0.5;
+        }
+        if (card.y > maxY) {
+          card.y = maxY;
+          card.vy *= -0.5;
+        }
+        card.el.style.transform = `translate3d(${card.x.toFixed(1)}px,${card.y.toFixed(1)}px,0) rotate(${(card.rot + card.vx * 0.4).toFixed(1)}deg)`;
+      });
+    };
+    tick();
+  };
+
+  [initInk, initXray, initGravity, initDesk].forEach((init) => {
+    try {
+      init();
+    } catch {
+      /* a failing feature must never break the rest of the page */
+    }
+  });
+</script>

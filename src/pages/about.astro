@@ -93,4 +93,42 @@ import SectionHeading from '../components/SectionHeading.astro';
       </li>
     </ul>
   </section>
+  <section class="section">
+    <SectionHeading
+      eyebrow="Desk"
+      title="Notes on the desk"
+      copy="A few real facts, tossed around. Drag a card, flick it, and the desk keeps everything in bounds."
+    />
+    <div class="desk-toolbar">
+      <p>Drag · toss · re-stack</p>
+      <button type="button" class="btn btn-ghost" data-desk-restack>Re-stack</button>
+    </div>
+    <div class="desk-arena" data-desk-arena>
+      <div class="scatter-card">
+        <small>Education</small>
+        <strong>Diploma in CS</strong>
+        <span>Ramaiah Polytechnic · 5th semester · CGPA 9.11 · Expected 2027</span>
+      </div>
+      <div class="scatter-card">
+        <small>Focus</small>
+        <strong>Applied AI/ML</strong>
+        <span>Python, scikit-learn, pandas and NumPy.</span>
+      </div>
+      <div class="scatter-card">
+        <small>Shipped</small>
+        <strong>WriteTrace</strong>
+        <span>Writing forensics with calibrated, interpretable signals.</span>
+      </div>
+      <div class="scatter-card">
+        <small>Shipped</small>
+        <strong>MovieMind</strong>
+        <span>TF-IDF and cosine similarity film recommender.</span>
+      </div>
+      <div class="scatter-card">
+        <small>Availability</small>
+        <strong>Open part time</strong>
+        <span>Internships and small freelance tasks · replies within a day.</span>
+      </div>
+    </div>
+  </section>
 </BaseLayout>

@@ -10,7 +10,7 @@ const link = (href: string, label: string) =>
 <header class="site-header" id="top">
   <div class="site-header-inner">
     <a class="brand" href="/" aria-label="Home">
-      <span class="brand-mark">MA</span>
+      <span class="brand-mark">MA<span class="brand-mark-dot" data-gravity-dot>.</span></span>
       <span class="brand-text">
         <strong>Mohammed Ayaan Ahmed</strong>
         <span>CS AIML Student</span>
@@ -36,7 +36,10 @@ const link = (href: string, label: string) =>
         aria-pressed="false"
         title="Toggle dark mode"
       >
-        <span class="theme-btn-icon" data-theme-icon aria-hidden="true">☾</span>
+        <span class="theme-btn-icon" data-theme-icon aria-hidden="true"
+          ><svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"
+            ><path d="M13.6 9.6A6.1 6.1 0 0 1 6.4 2.4a6.1 6.1 0 1 0 7.2 7.2Z"></path></svg
+        ></span>
         <span class="theme-btn-text" data-theme-label>Night Ink</span>
       </button>
     </div>

@@ -1,8 +1,10 @@
 ---
 import { getCollection } from 'astro:content';
+import '../styles/tailwind.css';
 import Astrolabe from '../components/Astrolabe.astro';
 import NeuralNetDiagram from '../components/NeuralNetDiagram.astro';
 import PageTransition from '../components/PageTransition.astro';
+import InteractiveLayer from '../components/InteractiveLayer.astro';
 
 const projects = await getCollection('projects');
 const order = ['writetrace', 'moviemind', 'resumeforge'];
@@ -45,8 +47,6 @@ const defaults = [0.6, -0.4, 0.8];
       content="Portfolio of Mohammed Ayaan Ahmed, Diploma in CS AIML student focused on practical machine learning and clean software."
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <script is:inline src="https://cdn.tailwindcss.com/3.4.17"></script>
-    <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -315,7 +315,7 @@ const defaults = [0.6, -0.4, 0.8];
       >
         <a href="/" class="interactive text-left flex items-center gap-3">
           <span class="font-display text-lg sm:text-2xl tracking-tight"
-            >Mohammed Ayaan Ahmed<span style="color: var(--accent);">.</span></span
+            >Mohammed Ayaan Ahmed<span style="color: var(--accent);" data-gravity-dot>.</span></span
           >
         </a>
 
@@ -691,7 +691,9 @@ const defaults = [0.6, -0.4, 0.8];
 
     <script type="application/json" id="project-data" set:html={JSON.stringify(projectData)}></script>
 
-    <script is:inline>
+    <script>
+      import * as THREE from 'three';
+
       (function () {
         const PROJECTS = JSON.parse(document.getElementById('project-data').textContent);
         const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1118,5 +1120,7 @@ const defaults = [0.6, -0.4, 0.8];
         animate();
       })();
     </script>
+
+    <InteractiveLayer />
   </body>
 </html>

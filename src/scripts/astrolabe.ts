@@ -298,10 +298,36 @@
     const controls = new OrbitControls(camera, canvas);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
+    controls.enableZoom = false;
     controls.minDistance = 3.2;
     controls.maxDistance = 36;
     controls.maxPolarAngle = Math.PI * 0.54;
     controls.target.set(0, 0.5, 0);
+
+    // Allow wheel zoom only when Ctrl/Cmd is held or in fullscreen/theater mode
+    // so normal page scrolling never gets trapped inside the 3D canvas.
+    let lastZoomHint = 0;
+    const onCanvasWheel = (event: WheelEvent) => {
+      const isExpanded =
+        Boolean(document.fullscreenElement) || stage.classList.contains('is-theater');
+      if (event.ctrlKey || event.metaKey || isExpanded) {
+        controls.enableZoom = true;
+        return;
+      }
+      controls.enableZoom = false;
+      const now = performance.now();
+      if (now - lastZoomHint > 2800 && Math.abs(event.deltaY) > 12) {
+        lastZoomHint = now;
+        showToast('Hold Ctrl / ⌘ + scroll to zoom (or use Full screen)');
+      }
+    };
+    const onCanvasWheelEnd = () => {
+      const isExpanded =
+        Boolean(document.fullscreenElement) || stage.classList.contains('is-theater');
+      if (!isExpanded) controls.enableZoom = false;
+    };
+    canvas.addEventListener('wheel', onCanvasWheel, { passive: true, capture: true });
+    window.addEventListener('keyup', onCanvasWheelEnd, { passive: true });
 
     /* ---------- Studio environment ---------- */
     const pmrem = new THREE.PMREMGenerator(renderer);
@@ -1101,13 +1127,15 @@
 
     const sigmoid = (z: number) => 1 / (1 + Math.exp(-z));
     const formatSigned = (value: number) => `${value >= 0 ? '+' : ''}${value.toFixed(2)}`;
+    let activationMode: 'tanh' | 'sigmoid' = 'tanh';
+    const hiddenActivation = (z: number) => (activationMode === 'tanh' ? Math.tanh(z) : sigmoid(z));
 
     function computeForwardPass() {
       for (let hidden = 0; hidden < 4; hidden += 1) {
         let sum = b1[hidden];
         for (let input = 0; input < 3; input += 1) sum += W1[hidden][input] * nnState.x[input];
         nnState.z1[hidden] = sum;
-        nnState.h[hidden] = Math.tanh(sum);
+        nnState.h[hidden] = hiddenActivation(sum);
       }
       let logit = b2;
       for (let hidden = 0; hidden < 4; hidden += 1) logit += W2[hidden] * nnState.h[hidden];
@@ -1192,7 +1220,7 @@
         formulaEl.textContent = `x${index + 1} = ${formatSigned(nnState.x[index])}`;
       } else if (neuronId.startsWith('h')) {
         const index = Number(neuronId[1]) - 1;
-        formulaEl.textContent = `h${index + 1} = tanh(${nnState.z1[index].toFixed(2)}) = ${formatSigned(
+        formulaEl.textContent = `h${index + 1} = ${activationMode}(${nnState.z1[index].toFixed(2)}) = ${formatSigned(
           nnState.h[index]
         )}`;
       } else {
@@ -1211,6 +1239,23 @@
 
     const onExternalInput = () => syncInputsFromSliders();
     externalSliders.forEach((slider) => slider.addEventListener('input', onExternalInput));
+
+    const onActivationChange = (event: Event) => {
+      const detail = (event as CustomEvent<{ activation?: 'tanh' | 'sigmoid' }>).detail;
+      if (detail?.activation === 'tanh' || detail?.activation === 'sigmoid') {
+        activationMode = detail.activation;
+        updateNeuralVisuals();
+      }
+    };
+    window.addEventListener('lab:activationchange', onActivationChange);
+
+    const onPresetSelect = (event: Event) => {
+      const detail = (event as CustomEvent<{ preset?: PresetKey }>).detail;
+      if (detail?.preset) {
+        setCameraPreset(detail.preset);
+      }
+    };
+    window.addEventListener('lab:flypreset', onPresetSelect);
 
     const onLabInput = (event: Event) => {
       const input = event.currentTarget as HTMLInputElement;
@@ -1966,10 +2011,21 @@
 
         const x = (projected.x * 0.5 + 0.5) * stageWidth;
         const y = (-projected.y * 0.5 + 0.5) * stageHeight;
+        // Fade labels slightly when they drift behind HUD chrome (top controls / dock)
+        const inTopHud = y < 56 || (y < 140 && x > stageWidth - 360) || (y < 190 && x < 240);
+        const inBottomHud = y > stageHeight - 58;
+        const outOfBounds = x < -20 || x > stageWidth + 20;
+        const isStation = item.el.classList.contains('astro-label--station');
         item.el.style.transform = `translate(-50%, -100%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
-        item.el.style.opacity = '1';
-        if (item.el.classList.contains('astro-label--station')) {
-          item.el.style.pointerEvents = 'auto';
+        if (outOfBounds || inBottomHud) {
+          item.el.style.opacity = '0';
+          if (isStation) item.el.style.pointerEvents = 'none';
+        } else if (inTopHud) {
+          item.el.style.opacity = '0.22';
+          if (isStation) item.el.style.pointerEvents = 'none';
+        } else {
+          item.el.style.opacity = '1';
+          if (isStation) item.el.style.pointerEvents = 'auto';
         }
       });
 
@@ -1997,6 +2053,10 @@
 
       externalSliders.forEach((slider) => slider.removeEventListener('input', onExternalInput));
       labInputs.forEach((input) => input.removeEventListener('input', onLabInput));
+      window.removeEventListener('lab:activationchange', onActivationChange);
+      window.removeEventListener('lab:flypreset', onPresetSelect);
+      canvas.removeEventListener('wheel', onCanvasWheel, { capture: true } as EventListenerOptions);
+      window.removeEventListener('keyup', onCanvasWheelEnd);
 
       scene.traverse((object) => {
         const meshLike = object as THREE.Mesh & { material?: THREE.Material | THREE.Material[] };

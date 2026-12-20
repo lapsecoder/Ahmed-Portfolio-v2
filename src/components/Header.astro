@@ -32,6 +32,16 @@ const link = (href: string, label: string) =>
       <button
         class="theme-btn"
         type="button"
+        data-cmd-trigger
+        title="Open quick command palette (Ctrl+K / ⌘K)"
+        aria-label="Open quick command palette"
+      >
+        <span>⌘K</span>
+      </button>
+
+      <button
+        class="theme-btn"
+        type="button"
         data-theme-toggle
         aria-pressed="false"
         title="Toggle dark mode"

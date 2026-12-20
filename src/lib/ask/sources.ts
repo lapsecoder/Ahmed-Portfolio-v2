@@ -30,6 +30,7 @@ const DOCUMENT_NAMES: Readonly<Record<string, string>> = {
   'skills.md': 'Skills',
   'projects/resumeforge.md': 'ResumeForge',
   'projects/moviemind.md': 'MovieMind',
+  'projects/writetrace.md': 'WriteTrace',
 };
 
 /** Anything with no mapping is presented as a document, never as a path. */

@@ -269,5 +269,61 @@ const connections = [
         else focusNeuron(id);
       });
     });
+
+    // Live sync with Thinking Lab weights & activations
+    const onLabState = (event) => {
+      const detail = event.detail;
+      if (!detail) return;
+      const { x = [], h = [], y = 0.5, W1 = [], W2 = [] } = detail;
+      const activations = {
+        i0: x[0] ?? 0,
+        i1: x[1] ?? 0,
+        i2: x[2] ?? 0,
+        h0: h[0] ?? 0,
+        h1: h[1] ?? 0,
+        h2: h[2] ?? 0,
+        h3: h[3] ?? 0,
+        o0: y,
+      };
+
+      conns.forEach((c) => {
+        const from = c.dataset.from;
+        const to = c.dataset.to;
+        let w = 0.5;
+        if (from?.startsWith('i') && to?.startsWith('h')) {
+          w = W1[Number(to[1])]?.[Number(from[1])] ?? 0.5;
+        } else if (from?.startsWith('h') && to === 'o0') {
+          w = W2[Number(from[1])] ?? 0.5;
+        }
+        const wire = c.querySelector('.wire');
+        const flow = c.querySelector('.flow');
+        const mag = Math.min(1, Math.abs(w));
+        const srcAct = Math.abs(activations[from] ?? 0.5);
+        const color = w >= 0 ? 'var(--accent)' : 'var(--moss, #22372b)';
+        if (wire) {
+          wire.style.strokeWidth = (0.8 + mag * 1.8).toFixed(2);
+          wire.style.opacity = (0.28 + mag * 0.45).toFixed(2);
+          wire.style.stroke = color;
+        }
+        if (flow) {
+          flow.style.stroke = color;
+          flow.style.opacity = (0.25 + srcAct * 0.65).toFixed(2);
+          flow.style.animationDuration = `${(2.8 - srcAct * 1.4).toFixed(2)}s`;
+        }
+      });
+
+      neurons.forEach((n) => {
+        const id = n.dataset.id;
+        const val = activations[id] ?? 0;
+        const circle = n.querySelector('.node');
+        if (circle) {
+          const strength = id === 'o0' ? val : Math.abs(val);
+          const color = val >= 0 ? 'var(--accent)' : 'var(--moss, #22372b)';
+          circle.style.fill = `color-mix(in srgb, ${color} ${Math.round(8 + strength * 26)}%, var(--bg))`;
+        }
+      });
+    };
+
+    window.addEventListener('lab:state', onLabState);
   });
 </script>

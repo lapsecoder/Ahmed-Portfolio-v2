@@ -142,11 +142,18 @@
   display: none;
   border: 1px solid var(--line-strong);
   background: var(--card);
+  color: var(--ink);
   border-radius: 10px;
   padding: 9px 12px;
   font: inherit;
   font-size: 14px;
   font-weight: 600;
+  cursor: pointer;
+}
+
+.menu-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .hero-grid {

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import WriteTraceMetrics from '../../components/WriteTraceMetrics.astro';
 import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -55,11 +56,45 @@ const { Content } = await render(project);
     </div>
   </dl>
 
+  <div class="read-progress" aria-hidden="true"><div id="read-progress-bar"></div></div>
+
   <article class="prose reveal">
     <Content />
   </article>
 
+  {project.id === 'writetrace' && <WriteTraceMetrics />}
+
   <section class="section">
     <a class="arrow-link" href="/projects">← Back to all work</a>
   </section>
+
+  <style>
+    .read-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      z-index: 60;
+      pointer-events: none;
+    }
+    #read-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.08s linear;
+    }
+  </style>
+
+  <script>
+    const bar = document.getElementById('read-progress-bar');
+    const onScroll = () => {
+      if (!bar) return;
+      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const pct = Math.min(100, Math.max(0, (window.scrollY / max) * 100));
+      bar.style.width = `${pct.toFixed(1)}%`;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  </script>
 </BaseLayout>

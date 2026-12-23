@@ -6,7 +6,8 @@ import { getCollection } from 'astro:content';
 
 const projects = await getCollection('projects');
 
-const ordered = [projects.find((p) => p.id === 'writetrace'), projects.find((p) => p.id === 'moviemind'), projects.find((p) => p.id === 'resumeforge')];
+const order = ['writetrace', 'moviemind', 'resumeforge', 'deepshield'];
+const ordered = order.map((id) => projects.find((p) => p.id === id)).filter((p) => Boolean(p));
 ---
 
 <BaseLayout
@@ -26,37 +27,19 @@ const ordered = [projects.find((p) => p.id === 'writetrace'), projects.find((p) 
   <section class="section">
     <SectionHeading
       eyebrow="Project showcase"
-      title="Three projects I have shipped"
-      copy="Three projects exploring applied machine learning, intelligent systems, and software engineering. Each project includes a live demo and its source code."
+      title="Four projects I have shipped"
+      copy="Four projects exploring applied machine learning, intelligent systems, and software engineering. Each project includes a live demo and its source code."
     />
     <div class="project-showcase">
-      {ordered[0] && (
+      {ordered.map((project) => (
         <ProjectCard
-          title={ordered[0].data.title}
-          summary={ordered[0].data.summary}
-          stack={ordered[0].data.stack}
-          liveUrl={ordered[0].data.liveUrl}
-          repoUrl={ordered[0].data.repoUrl}
+          title={project.data.title}
+          summary={project.data.summary}
+          stack={project.data.stack}
+          liveUrl={project.data.liveUrl}
+          repoUrl={project.data.repoUrl}
         />
-      )}
-      {ordered[1] && (
-        <ProjectCard
-          title={ordered[1].data.title}
-          summary={ordered[1].data.summary}
-          stack={ordered[1].data.stack}
-          liveUrl={ordered[1].data.liveUrl}
-          repoUrl={ordered[1].data.repoUrl}
-        />
-      )}
-      {ordered[2] && (
-        <ProjectCard
-          title={ordered[2].data.title}
-          summary={ordered[2].data.summary}
-          stack={ordered[2].data.stack}
-          liveUrl={ordered[2].data.liveUrl}
-          repoUrl={ordered[2].data.repoUrl}
-        />
-      )}
+      ))}
     </div>
   </section>
 </BaseLayout>

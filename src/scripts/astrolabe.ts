@@ -6,7 +6,7 @@
      Editorial data
      ===================================================================== */
 
-  type StationKey = 'writetrace' | 'moviemind' | 'resumeforge' | 'about' | 'hireme';
+  type StationKey = 'writetrace' | 'moviemind' | 'resumeforge' | 'deepshield' | 'about' | 'hireme';
   type PresetKey = 'overview' | 'lab' | StationKey;
   type AccentKey = 'cobalt' | 'brass' | 'sage' | 'terracotta';
 
@@ -30,7 +30,7 @@
     email?: string;
   }
 
-  const STATION_ORDER: StationKey[] = ['writetrace', 'moviemind', 'resumeforge', 'about', 'hireme'];
+  const STATION_ORDER: StationKey[] = ['writetrace', 'moviemind', 'resumeforge', 'deepshield', 'about', 'hireme'];
 
   const STATIONS: Record<StationKey, StationData> = {
     writetrace: {
@@ -90,9 +90,28 @@
         { label: 'GitHub', url: 'https://github.com/lapsecoder/ResumeForge', external: true },
       ],
     },
-    about: {
+    deepshield: {
       num: '04',
-      kicker: 'Waypoint 04 · Student first, builder always',
+      kicker: 'Project 04 · AI image forensics',
+      title: 'DeepShield',
+      subtitle: 'Local AI image detector with visual diagnostics and benchmark results.',
+      description:
+        'DeepShield combines two pretrained detectors over the whole image, then adds a sensitivity heatmap, frequency spectrum, compression differences and regional scores so a verdict can be inspected rather than trusted blindly.',
+      accent: 'sage',
+      highlights: [
+        '96.25% binary accuracy on the 400-image mixed benchmark',
+        '94.0% on 100 real and 100 StyleGAN portraits, with inconclusive results reported honestly',
+        'Runs hosted on Vercel or fully local on CPU with checksum-verified ONNX weights',
+      ],
+      tags: ['Python', 'FastAPI', 'React', 'TypeScript', 'ONNX Runtime', 'Pillow'],
+      links: [
+        { label: 'Live demo', url: 'https://deepshield-lapsecoder.vercel.app', external: true, primary: true },
+        { label: 'GitHub', url: 'https://github.com/lapsecoder/DeepShield', external: true },
+      ],
+    },
+    about: {
+      num: '05',
+      kicker: 'Waypoint 05 · Student first, builder always',
       title: 'Mohammed Ayaan Ahmed',
       subtitle: 'Diploma in Computer Science & AIML — Bangalore, India.',
       description:
@@ -116,8 +135,8 @@
       ],
     },
     hireme: {
-      num: '05',
-      kicker: 'Waypoint 05 · Availability & contact',
+      num: '06',
+      kicker: 'Waypoint 06 · Availability & contact',
       title: 'Hire Me & Collaborate',
       subtitle: 'Open for ML internships, Python data tooling and clean web builds.',
       description:
@@ -1078,6 +1097,61 @@
           pulseRings.push({ mesh: pulseRing, phase: ring / 3 });
         }
         animParts.pulseRings = pulseRings;
+      } else if (key === 'deepshield') {
+        const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.3, 0), accentMat);
+        sculptureGroup.add(core);
+        animParts.core = core;
+
+        const shield = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.64, 1),
+          new THREE.MeshBasicMaterial({ color: accentColor, wireframe: true, transparent: true, opacity: 0.55 })
+        );
+        shield.scale.set(1, 1.15, 0.6);
+        sculptureGroup.add(shield);
+        animParts.shield = shield;
+
+        const spectrum = new THREE.Group();
+        for (let i = 0; i < 24; i += 1) {
+          const a = (i / 24) * Math.PI * 2;
+          const barHeight = 0.05 + Math.abs(Math.sin(i * 0.9)) * 0.16;
+          const bar = new THREE.Mesh(
+            new THREE.BoxGeometry(0.012, barHeight, 0.012),
+            i % 3 === 0 ? brassMat : slateMat
+          );
+          bar.position.set(Math.cos(a) * 0.85, Math.sin(a) * 0.85, 0);
+          bar.rotation.z = a - Math.PI / 2;
+          spectrum.add(bar);
+        }
+        sculptureGroup.add(spectrum);
+        animParts.spectrum = spectrum;
+
+        const scan = new THREE.Mesh(
+          new THREE.PlaneGeometry(1.5, 1.5),
+          new THREE.MeshBasicMaterial({
+            color: accentColor,
+            transparent: true,
+            opacity: 0.1,
+            side: THREE.DoubleSide,
+          })
+        );
+        sculptureGroup.add(scan);
+        animParts.scan = scan;
+
+        const nodes = new THREE.Group();
+        [
+          [0.7, 0.3, 0.2],
+          [-0.6, -0.4, 0.3],
+          [0.2, -0.7, -0.2],
+        ].forEach(([x, y, z], i) => {
+          const node = new THREE.Mesh(
+            new THREE.OctahedronGeometry(0.065, 0),
+            i % 2 === 0 ? brassMat : accentMat
+          );
+          node.position.set(x, y, z);
+          nodes.add(node);
+        });
+        sculptureGroup.add(nodes);
+        animParts.nodes = nodes;
       }
 
       const hitSphere = new THREE.Mesh(
@@ -1104,12 +1178,13 @@
       };
     }
 
-    const STEP_ANGLE = (Math.PI * 2) / 5;
+    const STEP_ANGLE = (Math.PI * 2) / 6;
     createBespokeSatellite('writetrace', 0.25, '01 · WriteTrace', 'ML writing forensics', 'cobalt');
     createBespokeSatellite('moviemind', 0.25 + STEP_ANGLE, '02 · MovieMind', 'Evidence-backed recs', 'brass');
     createBespokeSatellite('resumeforge', 0.25 + STEP_ANGLE * 2, '03 · ResumeForge', 'Privacy-first AI fit', 'sage');
-    createBespokeSatellite('about', 0.25 + STEP_ANGLE * 3, '04 · About', 'Student first, builder', 'brass');
-    createBespokeSatellite('hireme', 0.25 + STEP_ANGLE * 4, '05 · Hire Me', 'ayaanmsrit@gmail.com', 'terracotta');
+    createBespokeSatellite('deepshield', 0.25 + STEP_ANGLE * 3, '04 · DeepShield', 'AI image forensics', 'sage');
+    createBespokeSatellite('about', 0.25 + STEP_ANGLE * 4, '05 · About', 'Student first, builder', 'brass');
+    createBespokeSatellite('hireme', 0.25 + STEP_ANGLE * 5, '06 · Hire Me', 'ayaanmsrit@gmail.com', 'terracotta');
 
     /* =====================================================================
        Neural math and readout
@@ -1618,8 +1693,9 @@
       '3': 'writetrace',
       '4': 'moviemind',
       '5': 'resumeforge',
-      '6': 'about',
-      '7': 'hireme',
+      '6': 'deepshield',
+      '7': 'about',
+      '8': 'hireme',
     };
 
     stage.addEventListener('keydown', (event) => {
@@ -1973,6 +2049,15 @@
               (ring.mesh.material as THREE.MeshBasicMaterial).opacity = (1 - cycle) * 0.72;
             });
           }
+        } else if (key === 'deepshield') {
+          if (parts.core) parts.core.rotation.y = time * 1.4;
+          if (parts.shield) {
+            parts.shield.rotation.y = time * 0.6;
+            parts.shield.rotation.x = Math.sin(time * 0.8) * 0.25;
+          }
+          if (parts.spectrum) parts.spectrum.rotation.z = -time * 0.4;
+          if (parts.scan) parts.scan.position.y = Math.sin(time * 1.6) * 0.5;
+          if (parts.nodes) parts.nodes.rotation.y = -time * 0.9;
         }
       });
 

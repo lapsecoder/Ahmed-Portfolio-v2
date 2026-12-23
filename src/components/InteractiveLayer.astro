@@ -253,6 +253,10 @@
     transform: translate3d(754px, 44px, 0) rotate(9deg);
   }
 
+  .desk-arena .scatter-card:nth-child(6) {
+    transform: translate3d(936px, 118px, 0) rotate(13.5deg);
+  }
+
   .scatter-card {
     position: absolute;
     top: 0;
@@ -611,7 +615,7 @@
 
     const reset = () => {
       const width = Math.max(320, arena.clientWidth);
-      const step = Math.min(182, (width - 235) / 4);
+      const step = Math.min(182, (width - 235) / Math.max(1, cards.length - 1));
       cards.forEach((card, index) => {
         card.x = 26 + index * step;
         card.y = 44 + (index % 2) * 74;

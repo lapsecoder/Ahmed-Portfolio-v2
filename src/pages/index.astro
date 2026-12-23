@@ -8,7 +8,7 @@ import InteractiveLayer from '../components/InteractiveLayer.astro';
 import CommandPalette from '../components/CommandPalette.astro';
 
 const projects = await getCollection('projects');
-const order = ['writetrace', 'moviemind', 'resumeforge'];
+const order = ['writetrace', 'moviemind', 'resumeforge', 'deepshield'];
 const ordered = order.map((id) => projects.find((p) => p.id === id)).filter((p) => Boolean(p));
 
 const projectData = Object.fromEntries(
@@ -574,9 +574,9 @@ const defaults = [0.6, -0.4, 0.8];
             <span class="font-mono-label text-xs uppercase tracking-widest block mb-3" style="color: var(--accent);"
               >Project showcase</span
             >
-            <h2 class="font-display text-4xl sm:text-5xl">Three projects I have shipped</h2>
+            <h2 class="font-display text-4xl sm:text-5xl">Four projects I have shipped</h2>
             <p class="mt-4 text-sm sm:text-base max-w-xl" style="color: var(--muted);">
-              Three projects exploring applied machine learning, intelligent systems, and software engineering.
+              Four projects exploring applied machine learning, intelligent systems, and software engineering.
               Each project includes a live demo and its source code.
             </p>
           </div>

@@ -12,7 +12,7 @@
     data-astrolabe-stage
     tabindex="0"
     role="region"
-    aria-label="Interactive 3D astrolabe and orrery for the Thinking Lab. Drag to orbit, scroll to zoom. Use the preset buttons or keys 1 to 7 to move the camera, R to reset and Space to pause motion."
+    aria-label="Interactive 3D astrolabe and orrery for the Thinking Lab. Drag to orbit, scroll to zoom. Use the preset buttons or keys 1 to 8 to move the camera, R to reset and Space to pause motion."
     aria-describedby="astro-keys-help"
   >
     <canvas
@@ -196,11 +196,14 @@
       <button type="button" class="astrolabe-pill" data-preset="resumeforge" aria-pressed="false">
         <span class="astrolabe-pill-key">5</span> ResumeForge
       </button>
+      <button type="button" class="astrolabe-pill" data-preset="deepshield" aria-pressed="false">
+        <span class="astrolabe-pill-key">6</span> DeepShield
+      </button>
       <button type="button" class="astrolabe-pill" data-preset="about" aria-pressed="false">
-        <span class="astrolabe-pill-key">6</span> About
+        <span class="astrolabe-pill-key">7</span> About
       </button>
       <button type="button" class="astrolabe-pill" data-preset="hireme" aria-pressed="false">
-        <span class="astrolabe-pill-key">7</span> Hire Me
+        <span class="astrolabe-pill-key">8</span> Hire Me
       </button>
     </div>
 
@@ -243,7 +246,7 @@
     Drag to orbit · Ctrl/⌘ + scroll to zoom · click a sculpture or neuron to inspect.
   </p>
   <p id="astro-keys-help" class="sr-only">
-    Keyboard: 1 to 7 select camera presets, R resets the view, Space pauses or resumes motion, T switches between
+    Keyboard: 1 to 8 select camera presets, R resets the view, Space pauses or resumes motion, T switches between
     paper and Night Ink, F toggles full screen, and Escape closes the inspector.
   </p>
 </div>

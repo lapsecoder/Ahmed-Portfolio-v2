@@ -1,0 +1,31 @@
+---
+title: DeepShield
+summary: Local AI image detector with visual diagnostics and benchmark results.
+stack: ["Python", "FastAPI", "React", "TypeScript", "ONNX Runtime", "Pillow"]
+role: Design and build
+liveUrl: "https://deepshield-lapsecoder.vercel.app"
+repoUrl: "https://github.com/lapsecoder/DeepShield"
+featured: true
+---
+
+## What it does
+
+DeepShield is a non-commercial image classifier with optional forensic views. Upload a still JPEG, PNG or WebP and it returns an AI-likelihood score with a verdict of "AI signal detected", "Low AI signal" or "Inconclusive".
+
+## How a scan works
+
+Two pretrained detectors run over the whole image. Small compressed JPEGs get an additional detail pass, and uncertain scores trigger a second scan after JPEG recompression. The results page includes a sensitivity heatmap, frequency spectrum, compression differences and overlapping regional scores. An inconclusive verdict means the detector could not determine the source, and a low score cannot verify authenticity.
+
+## Evaluation
+
+| Dataset | Binary accuracy at a fixed 0.5 cutoff |
+| --- | ---: |
+| Mixed images, 400 examples | 96.25% |
+| Portraits, 100 real and 100 StyleGAN faces | 94.0% |
+| Artwork, previous version | 65.2% |
+
+The portrait test produced 174 correct verdicts, 8 wrong verdicts and 18 inconclusive results. Binary accuracy forces a choice at 0.5, so it counts every image.
+
+## Local and hosted
+
+The hosted scanner runs inference on Vercel. The desktop setup runs the same pinned models locally on CPU with ONNX Runtime, and checksums are verified before inference. Detectra weights are CC BY-NC 4.0, which limits the application to non-commercial use. The experimental classifier is unsuitable for making allegations or high-stakes decisions.

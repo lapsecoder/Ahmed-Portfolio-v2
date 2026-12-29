@@ -1,124 +1,60 @@
 ---
-/**
- * Editorial page-transition curtain.
- * - Entrance: slides away on every page load (pure CSS, so it still works without JS).
- * - Exit: intercepts internal link clicks, covers the page, then navigates.
- * The homepage already owns a shader-based exit transition, so the click
- * interception is skipped there and only the entrance curtain plays.
- */
+const screens: Record<string, [string,string]> = {
+  '/': ['Ahmed', 'M-37 0H37M0-37V37M-24 24L-9-9L24-24L9 9ZM-9-9L9 9M-24 24L24-24'],
+  '/about': ['About me', 'M-28 29Q-26 11-11 10C-31-21 4-42 14-19L22-4L16-2V8Q16 13 5 12V19L24 28M-19-8Q-8-6 2-21L15-16M-12 12L-4 18'],
+  '/projects': ['Selected work', 'M-29-13L0-28L29-13L0 2ZM-29-2L0 13L29-2M-29 9L0 24L29 9M0 2V24'],
+  '/ask': ['Ask Ahmed', 'M-28-20H15Q25-20 25-10V6Q25 15 15 15H-6L-21 27V15H-28ZM-17-8H13M-17 2H3'],
+  '/hire-me': ['Get in touch', 'M-32-3L31-26L14 29L-4 9ZM-4 9L31-26L-11 4V21L0 13'],
+  '/projects/deepshield': ['DeepShield', 'M0-31Q12-21 25-21V-4Q25 17 0 31Q-25 17-25-4V-21Q-12-21 0-31ZM-13-2L-3 8L14-10'],
+  '/projects/moviemind': ['MovieMind', 'M-29-21H29V21H-29ZM-19-21V21M19-21V21M-7-11V11L10 0ZM-29-10H-19M-29 0H-19M-29 10H-19M19-10H29M19 0H29M19 10H29'],
+  '/projects/resumeforge': ['ResumeForge', 'M-21-28H8L21-15V28H-21ZM8-28V-15H21M-12-15H-4M-12-5H12M-12 4H12M-12 13H3'],
+  '/projects/writetrace': ['WriteTrace', 'M-32 6H-22L-17-12L-10 19L0-29L8 27L15-11L21 6H32M-25 27H-10M17 27H25'],
+  '/cognitive': ['Cognitive map', 'M0-21C-3-36-21-27-18-15C-34-15-32 6-24 8C-28 23-12 31 0 19C12 31 28 23 24 8C32 6 34-15 18-15C21-27 3-36 0-21V19M-18-15Q-7-14-9-5M18-15Q7-14 9-5M-24 8Q-11 1-10 14M24 8Q11 1 10 14'],
+  '/laboratory': ['Laboratory', 'M-13-28H13M-8-28V-8L-26 21Q-28 27-21 27H21Q28 27 26 21L8-8V-28M-16 6Q-9 1 0 6T16 6M-8-18H0M-8-11H-3'],
+  '/living-preview': ['Living preview', 'M-33 0Q0-40 33 0Q0 40-33 0ZM-12 0A12 12 0 1 0 12 0A12 12 0 1 0-12 0M-4 0A4 4 0 1 0 4 0A4 4 0 1 0-4 0'],
+  '/404': ['Page not found', 'M-28-21H-12M-28-21V-5M28 21H12M28 21V5M-12 12L12-12M-12-12L12 12M-28 12V21H-19M28-12V-21H19'],
+};
+const route = Astro.url.pathname.replace(/\/$|\.html$/g, '') || '/';
+const [title, drawing] = screens[route] ?? screens['/404'];
+const number = String(Object.keys(screens).indexOf(route)+1).padStart(2,'0');
 ---
-
 <div class="page-transition" data-page-transition aria-hidden="true">
-  <span class="page-transition-mark">MAA<span>.</span></span>
+  <div class="plate">
+    <div class="folio">MAA <b>✳</b> {number}</div>
+    <svg viewBox="-92 -92 184 184" fill="none" stroke="currentColor" aria-hidden="true">
+      <circle r="73" opacity=".22"/>
+      <circle r="53" opacity=".25" stroke-dasharray="1 4"/>
+      {Array.from({length:60},(_,i)=><path transform={`rotate(${i*6})`} d={i%5?'M0-73v3':'M0-79v13'} opacity={i%5?'.32':'.75'}/>)}
+      <g class="needle">
+        <path d="M-73 0A73 73 0 0 1 0-73" stroke-width="2"/>
+        <circle cy="-73" r="4" fill="currentColor"/>
+        <path d="M-3 62L0 56L3 62Z" fill="currentColor"/>
+      </g>
+      <path class="sketch" d={drawing} stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" pathLength="1"/>
+    </svg>
+    <div class="caption">{title}<b>.</b></div>
+    <div class="rule"></div>
+  </div>
 </div>
-
 <style>
   .page-transition {
-    position: fixed;
-    inset: 0;
-    z-index: 200;
-    display: grid;
-    place-items: center;
-    background: var(--bg, var(--paper, #faf7f1));
-    color: var(--text, var(--ink, #1b1813));
-    pointer-events: none;
-    will-change: transform;
-    animation: page-enter 0.65s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+    position:fixed; inset:0; z-index:9999; pointer-events:none;
+    display:grid; place-items:center; text-align:center;
+    background:var(--bg,var(--paper,#faf7f1)); color:var(--text,var(--ink,#1b1813));
+    animation:unveil .4s .94s cubic-bezier(.76,0,.24,1) both;
   }
-
-  .page-transition::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 1px;
-    background: var(--accent, #b34a20);
-    opacity: 0.7;
-  }
-
-  .page-transition-mark {
-    font-family: var(--font-display, 'Fraunces', Georgia, serif);
-    font-size: 1.6rem;
-    letter-spacing: -0.02em;
-  }
-
-  .page-transition-mark span {
-    color: var(--accent, #b34a20);
-  }
-
-  .page-transition.is-leaving {
-    animation: page-leave 0.45s cubic-bezier(0.76, 0, 0.24, 1) forwards;
-  }
-
-  @keyframes page-enter {
-    from {
-      transform: translateY(0);
-    }
-    to {
-      transform: translateY(-101%);
-    }
-  }
-
-  @keyframes page-leave {
-    from {
-      transform: translateY(101%);
-    }
-    to {
-      transform: translateY(0);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .page-transition {
-      display: none;
-    }
-  }
+  .plate {display:grid;justify-items:center;gap:min(3vh,24px)}
+  .folio {font:500 11px/1.3 var(--font-mono,monospace);letter-spacing:.2em}
+  .folio b {margin:0 10px;font-size:15px}
+  .plate b,.needle,.sketch {color:var(--accent,#b34a20)}
+  .plate svg {width:min(47vw,34vh,202px);display:block}
+  .needle {animation:sweep 1.1s cubic-bezier(.5,.05,.2,1) both}
+  .sketch {stroke-dasharray:1;animation:draw .73s ease-out both}
+  .caption {font:400 clamp(30px,6vw,52px)/1.1 var(--font-display,Georgia,serif);letter-spacing:-.045em}
+  .plate .rule {width:108px;height:1px;background:currentColor;opacity:.45;animation:extend .94s ease both}
+  @keyframes extend {from{transform:scaleX(0)}}
+  @keyframes draw {from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+  @keyframes sweep {from{transform:rotate(-260deg)}to{transform:rotate(90deg)}}
+  @keyframes unveil {from{transform:translateY(0)}to{transform:translateY(-102%);visibility:hidden}}
+  @media(prefers-reduced-motion:reduce){.page-transition{display:none}}
 </style>
-
-<script>
-  const overlay = document.querySelector<HTMLElement>('[data-page-transition]');
-
-  if (overlay) {
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-    // The homepage runs its own WebGL wave-curtain exit, so don't double up there.
-    const hasShaderTransition = () => Boolean(document.getElementById('transition-shader'));
-
-    document.addEventListener('click', (event) => {
-      if (reduceMotion.matches || hasShaderTransition()) return;
-
-      const anchor = (event.target as HTMLElement).closest<HTMLAnchorElement>('a[href]');
-      if (!anchor || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      if (anchor.target === '_blank' || anchor.hasAttribute('download')) return;
-
-      const raw = anchor.getAttribute('href') ?? '';
-      if (!raw || raw.startsWith('#')) return;
-
-      const url = new URL(anchor.href, window.location.href);
-      if (!/^https?:$/.test(url.protocol) || url.origin !== window.location.origin) return;
-      if (url.pathname === window.location.pathname && url.hash && !url.search) return;
-
-      event.preventDefault();
-
-      overlay.classList.remove('is-leaving');
-      void overlay.offsetWidth; // restart the animation
-      overlay.classList.add('is-leaving');
-
-      let navigated = false;
-      const go = () => {
-        if (navigated) return;
-        navigated = true;
-        window.location.href = url.href;
-      };
-
-      overlay.addEventListener('animationend', go, { once: true });
-      window.setTimeout(go, 700);
-    });
-
-    // Coming back from the back/forward cache should never show a closed curtain.
-    window.addEventListener('pageshow', (event) => {
-      if (event.persisted) overlay.classList.remove('is-leaving');
-    });
-  }
-</script>

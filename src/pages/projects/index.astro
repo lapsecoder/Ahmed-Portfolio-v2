@@ -1,4 +1,5 @@
 ---
+import ProjectMap from '../../components/ProjectMap.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SectionHeading from '../../components/SectionHeading.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
@@ -7,7 +8,7 @@ import { getCollection } from 'astro:content';
 const projects = await getCollection('projects');
 
 const order = ['writetrace', 'moviemind', 'resumeforge', 'deepshield'];
-const ordered = order.map((id) => projects.find((p) => p.id === id)).filter((p) => Boolean(p));
+const ordered = order.map((id) => projects.find((p) => p.id === id)).filter((p) => p !== undefined);
 ---
 
 <BaseLayout
@@ -15,16 +16,9 @@ const ordered = order.map((id) => projects.find((p) => p.id === id)).filter((p) 
   description="Selected projects by Mohammed Ayaan Ahmed. Each project has a dedicated case study page."
   current="/projects"
 >
-  <div class="page-hero reveal">
-    <p class="eyebrow">Work</p>
-    <h1 class="display">Projects with context, not just screenshots.</h1>
-    <p class="lede">
-      Every project lives on its own page with goals, stack, role and results. No crowded list, no
-      filler.
-    </p>
-  </div>
+  <ProjectMap projects={ordered} />
 
-  <section class="section">
+  <section class="section" id="project-list" style="scroll-margin-top:75px">
     <SectionHeading
       eyebrow="Project showcase"
       title="Four projects I have shipped"

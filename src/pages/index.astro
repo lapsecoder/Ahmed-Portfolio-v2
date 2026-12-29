@@ -865,7 +865,11 @@ const defaults = [0.6, -0.4, 0.8];
         transScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), transMat));
 
         window.addEventListener('pageshow', (event) => {
-          if (event.persisted) transCanvas.classList.remove('is-covering');
+          if (!event.persisted) return;
+          state.transitioning = false;
+          transUniforms.uProgress.value = 0;
+          transCanvas.classList.remove('is-covering');
+          transRenderer.render(transScene, transCam);
         });
 
         // --- Thinking Lab Math (3 -> 4 -> 1, synced with 3D Astrolabe) ---

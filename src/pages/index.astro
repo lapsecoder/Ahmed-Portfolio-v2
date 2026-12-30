@@ -1,6 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
 import '../styles/tailwind.css';
+import NeuralHero from '../components/NeuralHero.astro';
+import DigitLab from '../components/DigitLab.astro';
 import Astrolabe from '../components/Astrolabe.astro';
 import NeuralNetDiagram from '../components/NeuralNetDiagram.astro';
 import PageTransition from '../components/PageTransition.astro';
@@ -368,14 +370,14 @@ const defaults = [0.6, -0.4, 0.8];
     </aside>
 
     <main class="relative z-10 max-w-6xl mx-auto px-6 sm:px-10">
-      <!-- Asymmetric Hero + Metadata Rail -->
+      <!-- Neural illustration and profile -->
       <section class="min-h-screen flex flex-col justify-center pt-32 sm:pt-28 pb-16">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-end">
-          <div class="lg:col-span-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
+          <div class="lg:col-span-6">
             <p class="font-mono-label text-xs uppercase tracking-[0.2em] mb-6" style="color: var(--accent);">
               Diploma in CS, AIML student
             </p>
-            <h1 class="font-display text-5xl sm:text-7xl leading-[0.98] tracking-tight mb-8">
+            <h1 class="font-display text-5xl sm:text-7xl lg:text-6xl xl:text-7xl leading-[0.98] tracking-tight mb-8">
               I build <em class="italic" style="color: var(--accent);">calm, useful</em> things with ML and code.
             </h1>
             <p class="text-base sm:text-lg max-w-xl leading-relaxed mb-8" style="color: var(--muted);">
@@ -396,6 +398,7 @@ const defaults = [0.6, -0.4, 0.8];
               >
                 View work →
               </a>
+              <a href="#digit-lab" class="interactive font-mono-label text-xs uppercase tracking-widest border-b pb-1" style="color:var(--accent);border-color:currentColor">Draw a digit ↓</a>
               <button
                 type="button"
                 id="scroll-lab-btn"
@@ -407,9 +410,12 @@ const defaults = [0.6, -0.4, 0.8];
             </div>
           </div>
 
+          <div class="lg:col-span-6"><NeuralHero /></div>
+        </div>
+        <div class="mt-12">
           <!-- Metadata Rail -->
           <div
-            class="lg:col-span-4 border-t lg:border-t-0 lg:border-l hairline pt-8 lg:pt-0 lg:pl-8 space-y-5 font-mono-label text-xs"
+            class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4 border-t hairline pt-6 font-mono-label text-xs"
           >
             <div>
               <div class="uppercase tracking-widest mb-1" style="color: var(--muted);">Currently</div>
@@ -442,6 +448,8 @@ const defaults = [0.6, -0.4, 0.8];
       </section>
 
       <!-- The Thinking Lab -->
+      <DigitLab />
+
       <section id="thinking-lab" class="min-h-[85vh] flex flex-col justify-center py-20 border-t hairline">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <div class="lg:col-span-5 space-y-4">
@@ -745,9 +753,13 @@ const defaults = [0.6, -0.4, 0.8];
 
         // --- Main GLSL Sculpture ---
         const glCanvas = document.getElementById('gl-canvas');
-        const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, alpha: true });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-        renderer.setSize(window.innerWidth, window.innerHeight);
+        function createRenderer(canvas) {
+          try { return new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); }
+          catch { return null; }
+        }
+        const renderer = createRenderer(glCanvas);
+        renderer?.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer?.setSize(window.innerWidth, window.innerHeight);
 
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
@@ -830,9 +842,9 @@ const defaults = [0.6, -0.4, 0.8];
 
         // --- GLSL Wave-Curtain Page Transition ---
         const transCanvas = document.getElementById('transition-shader');
-        const transRenderer = new THREE.WebGLRenderer({ canvas: transCanvas, antialias: true, alpha: true });
-        transRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-        transRenderer.setSize(window.innerWidth, window.innerHeight);
+        const transRenderer = createRenderer(transCanvas);
+        transRenderer?.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        transRenderer?.setSize(window.innerWidth, window.innerHeight);
 
         const transScene = new THREE.Scene();
         const transCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -869,7 +881,7 @@ const defaults = [0.6, -0.4, 0.8];
           state.transitioning = false;
           transUniforms.uProgress.value = 0;
           transCanvas.classList.remove('is-covering');
-          transRenderer.render(transScene, transCam);
+          transRenderer?.render(transScene, transCam);
         });
 
         // --- Thinking Lab Math (3 -> 4 -> 1, synced with 3D Astrolabe) ---
@@ -959,7 +971,7 @@ const defaults = [0.6, -0.4, 0.8];
             window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
             return;
           }
-          if (reduceMotion) {
+          if (reduceMotion || !transRenderer) {
             window.location.href = url;
             return;
           }
@@ -975,7 +987,7 @@ const defaults = [0.6, -0.4, 0.8];
             // canvas to the paper colour before navigating to avoid a flash of
             // the outgoing page.
             if (p > 0.5) transCanvas.classList.add('is-covering');
-            transRenderer.render(transScene, transCam);
+            transRenderer?.render(transScene, transCam);
             if (p < 1) requestAnimationFrame(step);
             else window.location.href = url;
           }
@@ -1128,7 +1140,7 @@ const defaults = [0.6, -0.4, 0.8];
         // Subtle click impulse on the hero GLSL sculpture
         let pulseBoost = 0;
         document.addEventListener('pointerdown', (e) => {
-          if (e.target.closest('a, button, input, [data-astrolabe-stage]')) return;
+          if (e.target.closest('a, button, input, #digit-lab, [data-astrolabe-stage]')) return;
           pulseBoost = 0.65;
         }, { passive: true });
 
@@ -1160,7 +1172,9 @@ const defaults = [0.6, -0.4, 0.8];
           if (bar) bar.style.height = Math.max(12, Math.round(s * 100)) + '%';
           if (idx) idx.textContent = '0' + Math.min(4, Math.floor(s * 3.99) + 1);
 
-          renderer.render(scene, camera);
+          const fade = Math.min(1, window.scrollY / Math.max(1, window.innerHeight));
+          glCanvas.style.opacity = String(fade);
+          if (fade > 0) renderer?.render(scene, camera);
         }
 
         window.addEventListener('resize', () => {
@@ -1168,8 +1182,8 @@ const defaults = [0.6, -0.4, 0.8];
           const h = window.innerHeight;
           camera.aspect = w / h;
           camera.updateProjectionMatrix();
-          renderer.setSize(w, h);
-          transRenderer.setSize(w, h);
+          renderer?.setSize(w, h);
+          transRenderer?.setSize(w, h);
         });
 
         updateLab();

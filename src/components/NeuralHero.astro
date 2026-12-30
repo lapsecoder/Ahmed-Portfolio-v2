@@ -1,0 +1,23 @@
+<figure class="neural-figure">
+  <button class="signal" type="button" aria-label="Send an impulse through the neural illustration">
+    <canvas width="560" height="490" aria-hidden="true"></canvas>
+  </button>
+  <figcaption>
+    <span><i></i> Click to send an impulse</span>
+    <button type="button" class="motion" aria-pressed="false">Pause</button>
+  </figcaption>
+</figure>
+<style>
+  .neural-figure{width:100%;max-width:550px;margin:0 auto;position:relative}
+  .signal{display:block;width:100%;cursor:crosshair;touch-action:pan-y;border-radius:35%}
+  canvas{display:block;width:100%;height:auto;aspect-ratio:560/490}
+  figcaption{display:flex;justify-content:center;align-items:center;gap:17px;font:10px/1.4 var(--font-mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+  i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin:0 7px 1px 0}
+  .motion{cursor:pointer;color:var(--accent);border-left:1px solid var(--line-strong);padding:6px 0 6px 15px;text-transform:uppercase;letter-spacing:inherit}
+  .motion:hover{text-decoration:underline}
+  @media(max-width:600px){.neural-figure{max-width:350px}figcaption{font-size:9px}}
+</style>
+<script>
+ import { mountNeuralHero } from '../scripts/neural-hero';
+ mountNeuralHero(document.querySelector<HTMLElement>('.neural-figure')!);
+</script>

@@ -1,0 +1,109 @@
+<section id="digit-lab" class="digits" aria-labelledby="digit-title">
+  <div class="intro">
+    <p class="label">Live experiment / 01</p>
+    <h2 id="digit-title">Can I read <em>your writing?</em></h2>
+    <p>Draw one digit from 0 to 9. A small neural network reads your strokes as you draw.</p>
+    <p class="note">Runs in your browser. Your handwriting stays on this device.</p>
+  </div>
+  <div class="sketch">
+    <div class="pad">
+      <canvas width="640" height="640" aria-label="Drawing area for one digit. Use a mouse, pen or touch, or choose a sample below."></canvas>
+      <span class="placeholder">Draw here</span>
+    </div>
+    <div class="actions"><button data-example>Try a sample</button><button data-undo disabled>Undo</button><button data-clear disabled>Clear</button></div>
+  </div>
+  <div class="readout">
+    <div class="top">
+      <div><p class="label">Prediction</p><output aria-live="polite">—</output></div>
+      <div><canvas class="pixels" width="8" height="8" aria-label="Normalized eight by eight input"></canvas><small>8 × 8 INPUT</small></div>
+    </div>
+    <p class="label">Top guesses</p>
+    {[0,1,2].map(()=><div class="guess"><b>–</b><div><i></i></div><span>–</span></div>)}
+    <details><summary>How it works</summary><p>Your strokes are centered and reduced to 64 pixels. A neural network scores all ten digits. A second check compares the entire drawing with common shapes at different slants, even if you lift the pen. For single strokes it also checks the path and loops. The percentages are relative scores, not guarantees.</p><p>Trained with scikit-learn’s handwritten digits and generated pen strokes. The pixel model got 353 of 360 held-out dataset examples right. That test does not measure freehand accuracy.</p></details>
+  </div>
+</section>
+<style>
+  .digits{display:grid;grid-template-columns:1.1fr 1fr .88fr;gap:clamp(24px,4vw,64px);align-items:center;border-top:1px solid var(--line);padding:clamp(58px,9vw,124px) 0;scroll-margin-top:85px;color:var(--text)}
+  .label,small{font:500 11px/1.4 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent-ink)}
+  h2{font:400 clamp(38px,4.25vw,66px)/1.04 var(--font-display);letter-spacing:-.045em;margin:18px 0 24px}
+  em,output{color:var(--accent)}
+  p:not(.label){font-size:15px;line-height:1.65;max-width:40ch;color:var(--ink-soft)}
+  p.note,details p:not(.label){margin-top:14px;font-size:13px}
+  .pad{position:relative;background-color:var(--bg-alt);background-image:radial-gradient(var(--line-strong) .85px,transparent 1px);background-size:16px 16px;border:1px solid var(--line-strong);border-radius:16px;overflow:hidden}
+  .pad canvas{display:block;width:100%;aspect-ratio:1;cursor:crosshair;touch-action:none;user-select:none}
+  .placeholder{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font:italic 27px var(--font-display);color:var(--muted)}
+  .placeholder[hidden]{display:none}
+  .actions,.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .actions{margin-top:13px}
+  button,summary{font:500 13px var(--font-body);cursor:pointer}
+  button{padding:7px 2px}button:first-child{margin-right:auto;color:var(--accent-ink)}
+  button:disabled{opacity:.4;cursor:default}button:enabled:hover,summary:hover{text-decoration:underline}
+  output{display:block;font:400 100px/1 var(--font-display)}
+  .top{margin-bottom:25px}
+  .pixels{display:block;image-rendering:pixelated;width:72px;height:72px;border-radius:4px;background:var(--bg-alt)}
+  small{display:block;margin-top:6px;font-size:9px;color:var(--muted)}
+  .guess{display:grid;grid-template-columns:15px 1fr 56px;gap:10px;align-items:center;margin:12px 0;font:13px var(--font-mono)}
+  .guess div{height:6px;background:var(--line);border-radius:4px}
+  .guess span{text-align:right}
+  .guess i{display:block;height:100%;border-radius:4px;background:var(--accent);width:0;transition:width .16s}
+  details{border-top:1px solid var(--line);padding-top:16px;margin-top:20px}
+  @media(max-width:900px){.digits{grid-template-columns:1fr 1fr}.intro{grid-column:1/-1}.intro p:not(.label){max-width:65ch}}
+  @media(max-width:610px){.digits{grid-template-columns:1fr;max-width:390px;margin:auto;scroll-margin-top:110px}.top{margin:0}.readout{display:grid;gap:5px}.guess{margin:4px 0}output{font-size:65px}.pixels{width:54px;height:54px}.pad{max-width:290px;margin:auto}}
+</style>
+<script>
+ import {raster,recognize,type Point} from '../scripts/digits';
+ const lab=document.querySelector<HTMLElement>('#digit-lab')!;
+ const canvas=lab.querySelector<HTMLCanvasElement>('.pad canvas')!;
+ const ctx=canvas.getContext('2d')!,grid=lab.querySelector<HTMLCanvasElement>('.pixels')!.getContext('2d')!;
+ const output=lab.querySelector('output')!,hint=lab.querySelector<HTMLElement>('.placeholder')!;
+ const undo=lab.querySelector<HTMLButtonElement>('[data-undo]')!,clear=lab.querySelector<HTMLButtonElement>('[data-clear]')!;
+ const examples=['51 31 22 23 45 76 87 78 59 39 18 17 35 74 82 61 41','11 81 54 39/25 75','21 40 70 81 83 59 19 99','81 51 32 14 17 38 59 78 86 75 54 35 16','71 06 96/70 79'];
+ let strokes:Point[][]=[],pointer:number|null=null,pending=0,sample=0;
+ function paint(){
+   pending=0;
+   const css=getComputedStyle(lab);
+   ctx.clearRect(0,0,640,640);
+   ctx.strokeStyle=css.getPropertyValue('--text').trim();ctx.lineJoin=ctx.lineCap='round';ctx.lineWidth=36;
+   for(const path of strokes){
+     ctx.beginPath();ctx.moveTo(path[0][0]*640,path[0][1]*640);
+     for(const [x,y] of path)ctx.lineTo(x*640,y*640);
+     ctx.stroke();
+   }
+   hint.hidden=!!strokes.length;undo.disabled=clear.disabled=!strokes.length;
+   const pixels=raster(strokes),guesses=pixels?recognize(strokes,pixels):[];
+   grid.clearRect(0,0,8,8);grid.fillStyle=css.getPropertyValue('--accent').trim();
+   pixels?.forEach((p,i)=>{grid.globalAlpha=p;grid.fillRect(i%8,Math.floor(i/8),1,1)});
+   const value=guesses[0]?.digit.toString()??'—';
+   if(output.value!==value)output.value=value;
+   lab.querySelectorAll('.guess').forEach((row,i)=>{
+     const g=guesses[i],p=g?(100*g.score).toFixed(1)+'%':'–';
+     row.querySelector('b')!.textContent=g?.digit.toString()??'–';
+     row.querySelector('i')!.style.width=g?p:'0%';
+     row.querySelector('span')!.textContent=p;
+   });
+ }
+ function schedule(){if(!pending)pending=requestAnimationFrame(paint)}
+ function append(e:PointerEvent){
+   if(e.pointerId!==pointer)return;
+   const box=canvas.getBoundingClientRect();
+   const clamp=(n:number)=>Math.max(0,Math.min(1,n));
+   strokes[strokes.length-1].push([clamp((e.clientX-box.left)/box.width),clamp((e.clientY-box.top)/box.height)]);
+   schedule();
+ }
+ canvas.onpointerdown=e=>{
+   if(pointer!==null||e.button!==0)return;
+   pointer=e.pointerId;canvas.setPointerCapture(pointer);strokes.push([]);append(e);
+ };
+ canvas.onpointermove=append;
+ canvas.onpointerup=e=>{append(e);if(e.pointerId===pointer)pointer=null};
+ canvas.onlostpointercapture=canvas.onpointercancel=e=>{if(e.pointerId===pointer)pointer=null};
+ clear.onclick=()=>{pointer=null;strokes=[];schedule()};
+ undo.onclick=()=>{pointer=null;strokes.pop();schedule()};
+ lab.querySelector<HTMLButtonElement>('[data-example]')!.onclick=()=>{
+   pointer=null;
+   strokes=examples[sample++%examples.length].split('/').map(line=>line.split(' ').map(s=>[.12+Number(s[0])*.083,.08+Number(s[1])*.09] as Point));
+   schedule();
+ };
+ new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+ paint();
+</script>

@@ -24,9 +24,10 @@ const ordered = order.map((id) => projects.find((p) => p.id === id)).filter((p) 
       title="Four projects I have shipped"
       copy="Four projects exploring applied machine learning, intelligent systems, and software engineering. Each project includes a live demo and its source code."
     />
-    <div class="project-showcase">
-      {ordered.map((project) => (
+    <div class="paper-grid">
+      {ordered.map((project, index) => (
         <ProjectCard
+          index={index}
           title={project.data.title}
           summary={project.data.summary}
           stack={project.data.stack}

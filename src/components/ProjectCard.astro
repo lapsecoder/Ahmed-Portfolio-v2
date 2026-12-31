@@ -125,7 +125,6 @@ const repoLabel = repoUrl?.replace('https://github.com/', 'github.com/');
     </ul>
       )}
     </div>
-    {!home && <>
   <div class="xray-layer xray-blueprint" aria-hidden="true">
     {blueprint && <div class="xray-source">{blueprint.source}</div>}
     <pre class="xray-code">{blueprint?.code ?? 'blueprint available on request'}</pre>
@@ -135,8 +134,8 @@ const repoLabel = repoUrl?.replace('https://github.com/', 'github.com/');
     </div>
   </div>
 
-  <button type="button" class="xray-toggle" data-xray-toggle aria-pressed="false">Full X-Ray</button>
-    </>}
+  <span class="xray-lens" aria-hidden="true"></span>
+  {!home && <button type="button" class="xray-toggle" data-xray-toggle aria-pressed="false">Full X-Ray</button>}
     <span class="curl" aria-hidden="true"></span>
   </div>
   </div>

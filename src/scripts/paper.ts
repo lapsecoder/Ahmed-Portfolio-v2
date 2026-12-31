@@ -42,13 +42,31 @@ document.querySelectorAll<HTMLElement>('[data-sheet]').forEach(card => {
   function schedule() {
     if (!frame) frame = requestAnimationFrame(render);
   }
+  // Local offsets account for the sheet's perspective and rotation.
+  const face = sheet.querySelector<HTMLElement>('.sheet-face')!;
+  const hideLens = () => sheet.classList.remove('is-scanning');
+  function scan(event: PointerEvent) {
+    if (event.pointerType === 'touch' || event.target !== face ||
+        sheet.classList.contains('full-xray')) return hideLens();
+    sheet.style.setProperty('--lx', event.offsetX + 'px');
+    sheet.style.setProperty('--ly', event.offsetY + 'px');
+    sheet.classList.add('is-scanning');
+  }
+  sheet.addEventListener('pointerover', scan);
+  sheet.addEventListener('pointermove', scan);
+  sheet.addEventListener('pointerleave', hideLens);
+  sheet.addEventListener('focusin', hideLens);
+  window.addEventListener('blur', hideLens);
+
   function relax() {
+    hideLens();
     target = 0;
     tx = ty = 0;
     if (lift || frame) schedule();
   }
   function track(e: PointerEvent) {
-    if (reduced.matches || e.pointerType==='touch' || sheet.classList.contains('full-xray')) return relax();
+    if (reduced.matches) return;
+    if (e.pointerType==='touch' || sheet.classList.contains('full-xray')) return relax();
     const rect = card.getBoundingClientRect();
     tx = (e.clientX-rect.left)*2/rect.width-1;
     ty = (e.clientY-rect.top)*2/rect.height-1;

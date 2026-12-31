@@ -436,6 +436,14 @@
         }
       };
 
+      if (stage.dataset.xrayStage === 'paper') {
+        toggle?.addEventListener('click', () => {
+          setFull(!full);
+          stage.querySelector('.sheet-face').inert = full;
+        });
+        return;
+      }
+
       stage.addEventListener('pointermove', (event) => {
         auto = false;
         const rect = stage.getBoundingClientRect();

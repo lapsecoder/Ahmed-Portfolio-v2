@@ -1,5 +1,8 @@
 ---
+import '../styles/paper.css';
 interface Props {
+  home?: boolean;
+  index: number;
   title: string;
   summary: string;
   stack?: string[];
@@ -14,7 +17,8 @@ const {
   title,
   summary,
   stack = [],
-  preview,
+  home = false,
+  index,
   liveUrl,
   repoUrl,
   class: className = '',
@@ -57,13 +61,24 @@ const blueprint = blueprints[title];
 const repoLabel = repoUrl?.replace('https://github.com/', 'github.com/');
 ---
 
-<article class:list={['project-card', 'xray-stage', className].filter(Boolean)} data-xray-stage>
-  <div class="xray-layer xray-surface">
-    <div class="project-body">
-      <h3>{title}</h3>
+<article class:list={['paper-card', home && 'work-row interactive', className]}
+  data-project={home ? title : undefined} role={home ? 'button' : undefined}
+  tabindex={home ? 0 : undefined} data-sheet>
+  <div class="sheet-shadow">
+  <div class="sheet xray-stage" data-xray-stage={home ? undefined : 'paper'}>
+    <div class="sheet-face">
+      <div class="folio"><span>№ {String(index+1).padStart(2,'0')}</span> {['Text forensics','Recommendation','Résumé analysis','Image detection'][index]}</div>
+      <div class="plate">
+        <h3>{title}</h3>
+        <svg aria-hidden="true" viewBox="0 0 100 66" fill="none" stroke="currentColor" stroke-width="1.1">
+          {index===0 && Array.from({length:12},(_,i)=><path d={`M3 ${36+i} Q20 ${36+i} 30 ${25+i*2} T51 ${28+i*2} Q62 ${-12+i*3} 71 ${27+i*2} T97 ${26+i}`}/>)}
+          {index===1 && Array.from({length:12},(_,i)=><ellipse cx="50" cy="33" rx="34" ry="14" transform={`rotate(${i*12-66} 50 33)`}/>)}
+          {index===2 && Array.from({length:9},(_,i)=><path transform={`translate(0 ${i*4})`} d="M14 16 46 3 86 16 54 30Z"/>)}
+          {index===3 && Array.from({length:11},(_,i)=><path transform={`translate(50 33) scale(${1-i*.08}) rotate(${i*6})`} d="M-44 0Q0 -55 44 0 Q0 55 -44 0Z"/>)}
+        </svg>
+      </div>
       <p>{summary}</p>
-    </div>
-
+      {home ? <div class="sheet-foot"><span>{stack.slice(0,2).join(' · ')}</span>View case ↗</div> : (
     <ul class="project-actions">
       {liveUrl && (
         <li>
@@ -108,8 +123,9 @@ const repoLabel = repoUrl?.replace('https://github.com/', 'github.com/');
         </li>
       )}
     </ul>
-  </div>
-
+      )}
+    </div>
+    {!home && <>
   <div class="xray-layer xray-blueprint" aria-hidden="true">
     {blueprint && <div class="xray-source">{blueprint.source}</div>}
     <pre class="xray-code">{blueprint?.code ?? 'blueprint available on request'}</pre>
@@ -120,5 +136,11 @@ const repoLabel = repoUrl?.replace('https://github.com/', 'github.com/');
   </div>
 
   <button type="button" class="xray-toggle" data-xray-toggle aria-pressed="false">Full X-Ray</button>
-  <div class="xray-lens" aria-hidden="true"></div>
+    </>}
+    <span class="curl" aria-hidden="true"></span>
+  </div>
+  </div>
 </article>
+<script>
+  import '../scripts/paper';
+</script>

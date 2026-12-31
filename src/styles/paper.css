@@ -81,7 +81,29 @@
 .sheet-foot {justify-content:space-between;color:var(--accent-ink)}
 .sheet-foot span {color:var(--ink-soft)}
 .sheet .project-action {border-radius:3px;font-size:13px;padding:9px 13px}
-.sheet.xray-stage:not(.full-xray) .xray-blueprint {clip-path:circle(0 at 90% 10%);visibility:hidden}
+/* Keep the face as the pointer coordinate system, except for real controls. */
+.paper-card .sheet-face > * {pointer-events:none}
+.paper-card .sheet-face .project-action {pointer-events:auto}
+.paper-card .sheet.xray-stage {--lens-r:clamp(62px,20cqw,100px)}
+.paper-card.work-row .sheet {cursor:pointer}
+.sheet.xray-stage:not(.full-xray) .xray-blueprint {
+  clip-path:circle(var(--lens-r) at var(--lx) var(--ly));
+  overflow:hidden;
+  transition:opacity 130ms ease;
+}
+.sheet.xray-stage .xray-lens {
+  box-sizing:border-box;
+  border:1.5px solid var(--xray-accent);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--stock) 75%,transparent),
+    0 5px 16px #130d0638,inset 0 0 18px #bc5d252b;
+  transition:opacity 130ms ease;
+}
+.sheet.xray-stage:not(.full-xray):not(.is-scanning) :is(.xray-blueprint,.xray-lens) {opacity:0}
+.sheet.xray-stage.full-xray .xray-lens {opacity:0}
+.sheet.xray-stage:not(.full-xray) .xray-code {font-size:12px;line-height:1.65}
+@media(prefers-reduced-motion:reduce) {
+  .paper-card .sheet.xray-stage:not(.full-xray) :is(.xray-blueprint,.xray-lens) {transition:none}
+}
 .sheet.full-xray .xray-blueprint {overflow:auto;pointer-events:auto;padding-top:50px;user-select:text}
 .sheet .xray-toggle {top:17px;right:24px;border-radius:3px}
 @container (max-width:380px) {
